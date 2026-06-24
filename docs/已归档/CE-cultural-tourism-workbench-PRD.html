@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CE 文旅创业者工作中台 PRD</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --paper: #fffdfa;
+      --ink: #171717;
+      --muted: #6b665d;
+      --line: #ded8ce;
+      --line-strong: #b9ad9d;
+      --field: #f0ece5;
+      --green: #1f5d4b;
+      --green-soft: #dce9df;
+      --red: #8d2f20;
+      --gold: #b3832d;
+      --blue: #254f7a;
+      --shadow: 0 24px 70px rgba(46, 38, 28, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(23, 23, 23, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(rgba(23, 23, 23, 0.028) 1px, transparent 1px) 0 0 / 48px 48px,
+        radial-gradient(circle at 76% 8%, rgba(31, 93, 75, 0.14), transparent 34rem),
+        var(--bg);
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", Georgia, serif;
+      line-height: 1.72;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 36px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid rgba(185, 173, 157, 0.72);
+      background: rgba(247, 246, 242, 0.88);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .nav a {
+      border: 1px solid transparent;
+      padding: 7px 10px;
+      border-radius: 999px;
+    }
+
+    .nav a:hover {
+      border-color: var(--line);
+      background: rgba(255, 253, 250, 0.72);
+      color: var(--ink);
+    }
+
+    .hero {
+      padding: 72px 0 38px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      gap: 34px;
+      align-items: stretch;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 22px;
+      border: 1px solid var(--line-strong);
+      padding: 6px 10px;
+      background: rgba(255, 253, 250, 0.76);
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      margin: 0;
+      letter-spacing: 0;
+      line-height: 1.16;
+    }
+
+    h1 {
+      max-width: 780px;
+      font-size: clamp(44px, 7vw, 86px);
+      font-weight: 900;
+    }
+
+    .hero-copy {
+      max-width: 760px;
+      margin: 24px 0 0;
+      font-size: 19px;
+      color: var(--muted);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 30px;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 13px;
+    }
+
+    .meta-pill {
+      border: 1px solid var(--line);
+      padding: 8px 11px;
+      background: var(--paper);
+    }
+
+    .brief {
+      position: relative;
+      overflow: hidden;
+      min-height: 100%;
+      border: 1px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .brief-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--ink);
+      padding: 13px 16px;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .brief-body {
+      padding: 20px 18px 18px;
+    }
+
+    .flow {
+      display: grid;
+      gap: 12px;
+    }
+
+    .flow-step {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      align-items: start;
+      border: 1px solid var(--line);
+      padding: 14px;
+      background: #fbf8f1;
+    }
+
+    .num {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: Georgia, serif;
+      font-weight: 700;
+    }
+
+    .flow-step strong {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .flow-step span {
+      display: block;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    section {
+      padding: 38px 0;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 18px;
+      border-top: 1px solid var(--line-strong);
+      padding-top: 22px;
+    }
+
+    .section-kicker {
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin-top: 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 900;
+    }
+
+    .section-intro {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .panel {
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: rgba(255, 253, 250, 0.82);
+      box-shadow: 0 10px 34px rgba(46, 38, 28, 0.06);
+    }
+
+    .panel.pad {
+      padding: 22px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      padding: 18px;
+    }
+
+    .card h3 {
+      margin-bottom: 10px;
+      font-size: 21px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      border: 1px solid var(--line);
+      padding: 5px 8px;
+      background: var(--field);
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 12px;
+      color: #4c473f;
+    }
+
+    .module {
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--paper);
+    }
+
+    .module-title {
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding: 16px 18px;
+      background: #f3efe7;
+    }
+
+    .module-title h3 {
+      font-size: 24px;
+    }
+
+    .priority {
+      border: 1px solid var(--ink);
+      padding: 5px 9px;
+      background: var(--ink);
+      color: var(--paper);
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .module-body {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(320px, 1.08fr);
+      gap: 0;
+    }
+
+    .module-summary,
+    .module-detail {
+      padding: 20px;
+    }
+
+    .module-summary {
+      border-right: 1px solid var(--line);
+    }
+
+    .module-summary p,
+    .module-detail p,
+    li {
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .module-detail h4,
+    .module-summary h4 {
+      margin: 16px 0 8px;
+      font-size: 16px;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 19px;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 13px;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      border: 1px solid var(--line);
+      padding: 11px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .spec-table th {
+      width: 24%;
+      background: #f3efe7;
+      color: #403b35;
+    }
+
+    .journey {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .journey-item {
+      min-height: 158px;
+      border: 1px solid var(--line);
+      padding: 14px;
+      background: var(--paper);
+    }
+
+    .journey-item b {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+      line-height: 1.35;
+    }
+
+    .journey-item span {
+      display: block;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .phase {
+      border-top: 5px solid var(--green);
+      background: var(--paper);
+      padding: 18px;
+    }
+
+    .phase:nth-child(2) {
+      border-top-color: var(--gold);
+    }
+
+    .phase:nth-child(3) {
+      border-top-color: var(--blue);
+    }
+
+    .phase:nth-child(4) {
+      border-top-color: var(--red);
+    }
+
+    .phase h3 {
+      margin-bottom: 8px;
+      font-size: 19px;
+    }
+
+    .phase p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .footer {
+      margin-top: 32px;
+      border-top: 1px solid var(--line-strong);
+      padding: 24px 0 40px;
+      color: var(--muted);
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-size: 13px;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid,
+      .section-head,
+      .module-body,
+      .grid-3,
+      .grid-2,
+      .roadmap {
+        grid-template-columns: 1fr;
+      }
+
+      .journey {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .module-summary {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .shell {
+        width: min(100% - 24px, 1180px);
+      }
+
+      .hero {
+        padding-top: 42px;
+      }
+
+      h1 {
+        font-size: 38px;
+      }
+
+      .journey {
+        grid-template-columns: 1fr;
+      }
+
+      .module-title {
+        grid-template-columns: 42px 1fr;
+      }
+
+      .priority {
+        grid-column: 1 / -1;
+        width: max-content;
+      }
+    }
+
+    @media print {
+      .topbar {
+        position: static;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .panel,
+      .module,
+      .brief {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top" aria-label="回到顶部">
+        <span class="brand-mark">CE</span>
+        <span>文旅创业者工作中台 PRD</span>
+      </a>
+      <nav class="nav" aria-label="页面导航">
+        <a href="#position">定位</a>
+        <a href="#modules">功能</a>
+        <a href="#journey">流程</a>
+        <a href="#data">数据</a>
+        <a href="#roadmap">路线</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div>
+          <div class="eyebrow">PRD v0.1 / 2026-05-30 / 当前项目内规划稿</div>
+          <h1>CompoundEye 从 AI 搜索，升级为文旅创业者的工作中台。</h1>
+          <p class="hero-copy">
+            CE 的核心不再是“输入问题并等待答案”，而是把创业者的业务资料、政策机会、平台案例、活动执行和每日情报变成一套持续运转的经营系统。
+          </p>
+          <div class="meta-row">
+            <span class="meta-pill">目标用户：文旅创业者 / 项目运营方 / 乡村振兴团队</span>
+            <span class="meta-pill">产品形态：移动端 + Web 工作台</span>
+            <span class="meta-pill">核心能力：业务建档 + AI 规划 + 外部情报</span>
+          </div>
+        </div>
+
+        <aside class="brief" aria-label="产品闭环">
+          <div class="brief-head">
+            <span>产品闭环</span>
+            <span>Business OS</span>
+          </div>
+          <div class="brief-body">
+            <div class="flow">
+              <div class="flow-step">
+                <div class="num">1</div>
+                <div>
+                  <strong>业务设置</strong>
+                  <span>建立项目档案，上传过往资料，形成可复用的经营上下文。</span>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="num">2</div>
+                <div>
+                  <strong>生成与规划</strong>
+                  <span>基于档案生成活动文案、申报规划、经营计划和执行清单。</span>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="num">3</div>
+                <div>
+                  <strong>案例与情报</strong>
+                  <span>搜索政策、平台案例和同类项目动态，并转化为建议卡片。</span>
+                </div>
+              </div>
+              <div class="flow-step">
+                <div class="num">4</div>
+                <div>
+                  <strong>定时推送</strong>
+                  <span>每日主动发现机会、风险和内容选题，沉淀到工作台待办。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="position">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">01 / Product Position</div>
+            <h2>产品定位</h2>
+          </div>
+          <p class="section-intro">
+            CE 应定位为“文旅创业者的经营参谋与执行中台”。它既要会搜索，也要记住项目背景、理解项目阶段，并把信息转化为文案、计划、案例、待办和推送。
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <h3>从对话工具到业务系统</h3>
+            <p>用户不需要每次从零描述项目。业务设置会成为 CE 的长期记忆，后续所有生成、搜索、规划和推送都默认引用这份档案。</p>
+            <div class="tag-row">
+              <span class="tag">项目档案</span>
+              <span class="tag">上下文复用</span>
+            </div>
+          </article>
+          <article class="card">
+            <h3>从搜索结果到行动建议</h3>
+            <p>政策、案例、平台内容不是简单罗列链接，而是被整理成“适配度、可借鉴点、下一步动作、风险提醒”。</p>
+            <div class="tag-row">
+              <span class="tag">政策匹配</span>
+              <span class="tag">案例卡片</span>
+            </div>
+          </article>
+          <article class="card">
+            <h3>从一次生成到持续运营</h3>
+            <p>系统每天主动巡检政策、竞品案例和内容热点，把可执行的信息推送给创业者，形成持续经营节奏。</p>
+            <div class="tag-row">
+              <span class="tag">定时任务</span>
+              <span class="tag">工作台通知</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="modules">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">02 / Functional Scope</div>
+            <h2>核心功能需求</h2>
+          </div>
+          <p class="section-intro">
+            以下五个模块构成第一阶段产品主干。建议优先做“业务设置”，因为它是后续生成、规划、案例推荐和定时推送的共同上下文。
+          </p>
+        </div>
+
+        <article class="module">
+          <div class="module-title">
+            <div class="num">A</div>
+            <h3>业务设置：项目档案填写与自动分析</h3>
+            <span class="priority">P0</span>
+          </div>
+          <div class="module-body">
+            <div class="module-summary">
+              <p>
+                用户通过结构化表单建立自己的文旅业务档案。CE 在保存后自动生成“项目画像”和“经营诊断”，作为后续所有 AI 任务的默认背景。
+              </p>
+              <h4>用户目标</h4>
+              <ul>
+                <li>把零散项目资料整理成一份可复用的业务档案。</li>
+                <li>知道自己的项目适合什么活动、政策、渠道和商业方向。</li>
+                <li>减少后续每次生成文案时重复描述背景的成本。</li>
+              </ul>
+              <h4>关键字段</h4>
+              <div class="tag-row">
+                <span class="tag">运营类型</span>
+                <span class="tag">单位名称</span>
+                <span class="tag">单位地址</span>
+                <span class="tag">过往文件</span>
+                <span class="tag">资本情况</span>
+                <span class="tag">业态情况</span>
+              </div>
+            </div>
+            <div class="module-detail">
+              <table class="spec-table">
+                <tr>
+                  <th>输入</th>
+                  <td>运营类型、主体名称、地址、联系人、已有业态、资源条件、资金规模、团队人数、过往策划案/申报书/活动总结/招商材料等附件。</td>
+                </tr>
+                <tr>
+                  <th>处理</th>
+                  <td>提取附件文本，识别项目类型、核心资源、商业短板、内容资产、政策方向和潜在客群；生成结构化标签和诊断摘要。</td>
+                </tr>
+                <tr>
+                  <th>输出</th>
+                  <td>项目画像、经营阶段判断、可用素材库、风险清单、机会清单、建议优先级、后续可生成内容入口。</td>
+                </tr>
+                <tr>
+                  <th>页面状态</th>
+                  <td>草稿、待补充、分析中、分析完成、分析失败、已更新需重新分析。</td>
+                </tr>
+                <tr>
+                  <th>验收标准</th>
+                  <td>用户填写基础信息并上传至少 1 个文件后，系统能在项目页展示可读的项目画像，并能被活动文案、内容规划、案例推荐调用。</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article class="module">
+          <div class="module-title">
+            <div class="num">B</div>
+            <h3>活动文案生成：基于业务设置的一键生成</h3>
+            <span class="priority">P0</span>
+          </div>
+          <div class="module-body">
+            <div class="module-summary">
+              <p>
+                在业务设置完成后，用户只需补充活动目标、时间、预算和渠道，CE 即可生成活动主题、活动方案、宣传文案和执行清单。
+              </p>
+              <h4>典型场景</h4>
+              <ul>
+                <li>节庆活动：春节、端午、暑期、国庆、丰收节。</li>
+                <li>引流活动：抖音团购、小红书种草、亲子体验、研学招募。</li>
+                <li>招商活动：业态招商、品牌联名、项目路演。</li>
+              </ul>
+            </div>
+            <div class="module-detail">
+              <table class="spec-table">
+                <tr>
+                  <th>前置条件</th>
+                  <td>必须存在一个已完成分析的业务档案。若缺失关键字段，系统提示用户先补齐档案。</td>
+                </tr>
+                <tr>
+                  <th>表单字段</th>
+                  <td>活动目标、目标客群、活动日期、预算区间、活动地点、主推业态、希望发布的平台、语气风格、禁用信息。</td>
+                </tr>
+                <tr>
+                  <th>生成内容</th>
+                  <td>活动定位、主题名称、海报主文案、短视频脚本、小红书笔记、公众号推文、执行排期、物料清单、预算建议。</td>
+                </tr>
+                <tr>
+                  <th>编辑能力</th>
+                  <td>用户可以要求“更年轻”“更官方”“更适合亲子”“减少预算”“改成抖音口播”等二次改写。</td>
+                </tr>
+                <tr>
+                  <th>验收标准</th>
+                  <td>生成结果必须引用项目档案信息，例如地理位置、业态、资源条件和资金规模，不允许输出泛泛模板。</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article class="module">
+          <div class="module-title">
+            <div class="num">C</div>
+            <h3>内容规划：政策搜索、申报规划与经营计划</h3>
+            <span class="priority">P0</span>
+          </div>
+          <div class="module-body">
+            <div class="module-summary">
+              <p>
+                CE 根据项目所在地、运营类型、资本情况和业态方向，搜索相关政策、申报通知、产业扶持方向，并与用户对话形成计划。
+              </p>
+              <h4>产品价值</h4>
+              <ul>
+                <li>创业者不用自己读完大量政策原文。</li>
+                <li>系统能判断政策与当前项目的适配度。</li>
+                <li>把政策机会转化为申报表准备、材料清单和经营动作。</li>
+              </ul>
+            </div>
+            <div class="module-detail">
+              <table class="spec-table">
+                <tr>
+                  <th>搜索范围</th>
+                  <td>政府官网、文旅厅/局、发改委、农业农村、商务、乡村振兴、地方公众号公开通知，以及用户指定链接。</td>
+                </tr>
+                <tr>
+                  <th>交互方式</th>
+                  <td>系统先给出政策卡片，再追问关键问题，例如“是否已有营业执照”“是否有接待数据”“是否能提供财务报表”。</td>
+                </tr>
+                <tr>
+                  <th>输出内容</th>
+                  <td>政策摘要、适配度评分、申报条件差距、材料清单、申报表草稿、未来 3-6 个月经营计划、风险提醒。</td>
+                </tr>
+                <tr>
+                  <th>可追溯性</th>
+                  <td>每条建议必须保留来源链接、发布日期、政策原文片段和系统推理摘要，方便用户核验。</td>
+                </tr>
+                <tr>
+                  <th>验收标准</th>
+                  <td>用户选择一个政策后，CE 能围绕该政策持续问答，并最终生成一份可编辑的计划文档。</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article class="module">
+          <div class="module-title">
+            <div class="num">D</div>
+            <h3>案例寻找：美团、抖音、小红书相关案例卡片</h3>
+            <span class="priority">P1</span>
+          </div>
+          <div class="module-body">
+            <div class="module-summary">
+              <p>
+                系统从用户项目画像出发，寻找类似业态、类似区位、类似活动目标的线上案例，并推送为可扫读的卡片。
+              </p>
+              <h4>案例类型</h4>
+              <ul>
+                <li>美团：团购套餐、门票玩法、评分与评论亮点、价格策略。</li>
+                <li>抖音：短视频选题、直播活动、达人合作、爆款脚本。</li>
+                <li>小红书：种草笔记、拍照点、亲子/情侣/研学内容包装。</li>
+              </ul>
+            </div>
+            <div class="module-detail">
+              <table class="spec-table">
+                <tr>
+                  <th>输入来源</th>
+                  <td>项目档案标签、用户手动关键词、系统每日趋势关键词、指定平台。</td>
+                </tr>
+                <tr>
+                  <th>卡片字段</th>
+                  <td>案例标题、平台、地区、业态、热度线索、核心玩法、可借鉴动作、适配度、来源链接、采集时间。</td>
+                </tr>
+                <tr>
+                  <th>推荐逻辑</th>
+                  <td>优先匹配同类业态与同城/同省案例，其次匹配可迁移玩法，例如“夜游”“露营”“非遗体验”“研学路线”。</td>
+                </tr>
+                <tr>
+                  <th>用户操作</th>
+                  <td>收藏、忽略、生成仿写方案、加入活动灵感、加入定时监测、反馈不相关。</td>
+                </tr>
+                <tr>
+                  <th>验收标准</th>
+                  <td>每张卡片不只展示链接，还必须解释“为什么推荐给你”和“你可以怎么用”。</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article class="module">
+          <div class="module-title">
+            <div class="num">E</div>
+            <h3>定时推送：每日寻找相关内容并推送</h3>
+            <span class="priority">P1</span>
+          </div>
+          <div class="module-body">
+            <div class="module-summary">
+              <p>
+                CE 每日按用户项目档案和订阅规则自动搜索新政策、新案例、新内容选题和潜在风险，并推送到工作台。
+              </p>
+              <h4>推送目标</h4>
+              <ul>
+                <li>让用户每天打开 CE 都能看到与自己项目有关的新线索。</li>
+                <li>把“信息关注”变成“经营待办”。</li>
+                <li>持续训练系统对用户项目的理解。</li>
+              </ul>
+            </div>
+            <div class="module-detail">
+              <table class="spec-table">
+                <tr>
+                  <th>定时规则</th>
+                  <td>默认每日一次；用户可设置推送时间、平台范围、关键词、地区、政策类型、案例类型和静默日。</td>
+                </tr>
+                <tr>
+                  <th>推送内容</th>
+                  <td>政策更新、平台案例、活动灵感、内容选题、竞品动态、风险提醒、需要补充的业务资料。</td>
+                </tr>
+                <tr>
+                  <th>推送渠道</th>
+                  <td>第一阶段先在 CE 工作台内推送；后续扩展邮件、企业微信、微信公众号或移动端系统通知。</td>
+                </tr>
+                <tr>
+                  <th>质量控制</th>
+                  <td>去重、来源可信度、发布日期过滤、与项目档案的相关性评分、用户反馈回流。</td>
+                </tr>
+                <tr>
+                  <th>验收标准</th>
+                  <td>系统能在每天固定时间生成一组与项目相关的文本推送，并允许用户保存为待办或生成方案。</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="journey">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">03 / User Journey</div>
+            <h2>用户核心流程</h2>
+          </div>
+          <p class="section-intro">
+            第一版体验应尽量让用户在 10 分钟内完成业务建档，并马上拿到一份有用输出。之后再通过每日推送让用户持续回来。
+          </p>
+        </div>
+
+        <div class="journey">
+          <div class="journey-item">
+            <b>1. 新建项目</b>
+            <span>选择运营类型，填写单位名称、地址、业态、资金和团队情况。</span>
+          </div>
+          <div class="journey-item">
+            <b>2. 上传资料</b>
+            <span>上传过往文件，系统提取文本，提示用户补齐缺失信息。</span>
+          </div>
+          <div class="journey-item">
+            <b>3. 自动分析</b>
+            <span>生成项目画像、经营诊断、机会方向和风险提醒。</span>
+          </div>
+          <div class="journey-item">
+            <b>4. 选择任务</b>
+            <span>进入活动文案、政策规划、案例寻找或定时推送配置。</span>
+          </div>
+          <div class="journey-item">
+            <b>5. 生成成果</b>
+            <span>获得文案、计划、案例卡片、申报材料清单或工作台待办。</span>
+          </div>
+          <div class="journey-item">
+            <b>6. 持续优化</b>
+            <span>通过收藏、忽略、反馈和更新档案，让推荐越来越贴近项目。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="data">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">04 / Data & AI</div>
+            <h2>数据对象与 AI 任务</h2>
+          </div>
+          <p class="section-intro">
+            为了让产品不止是“搜索加聊天”，后端需要保存业务对象、生成任务、来源记录和用户反馈。AI 输出要有上下文、有来源、有版本。
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel pad">
+            <h3>核心数据对象</h3>
+            <ul>
+              <li>ProjectProfile：项目档案，保存基础信息、业态、资金、地址、标签和分析摘要。</li>
+              <li>UploadedDocument：过往文件，保存文件类型、提取文本、摘要、关联项目。</li>
+              <li>GeneratedArtifact：生成成果，保存活动文案、计划、申报表、脚本、清单和版本。</li>
+              <li>SourceRecord：外部来源，保存政策链接、平台案例链接、发布时间、可信度和引用片段。</li>
+              <li>PushDigest：定时推送摘要，保存每日发现、推荐理由、用户操作和状态。</li>
+              <li>UserFeedback：用户反馈，保存收藏、忽略、不相关、已采用、二次生成等行为。</li>
+            </ul>
+          </div>
+
+          <div class="panel pad">
+            <h3>关键 AI 任务</h3>
+            <ul>
+              <li>档案分析：从表单与文件中抽取业务画像、经营短板和机会标签。</li>
+              <li>文案生成：根据项目画像生成分平台、多风格、多版本活动内容。</li>
+              <li>政策匹配：搜索政策，判断适配度，并生成申报准备计划。</li>
+              <li>案例摘要：从平台结果中抽取玩法、热度线索和可借鉴动作。</li>
+              <li>每日巡检：按订阅条件定时搜索、去重、评分并生成推送摘要。</li>
+              <li>追问改写：围绕已有成果进行解释、补充、扩写和调整。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">05 / Roadmap</div>
+            <h2>版本路线</h2>
+          </div>
+          <p class="section-intro">
+            建议先把“业务设置 + 活动文案 + 政策规划”的最短闭环跑通，再逐步增强平台案例和定时推送。
+          </p>
+        </div>
+
+        <div class="roadmap">
+          <div class="phase panel">
+            <h3>V0.1 信息架构</h3>
+            <p>把当前 AI 搜索应用拆成工作台、项目档案、活动策划、内容规划、案例库、推送中心。</p>
+            <ul>
+              <li>导航重构</li>
+              <li>业务设置表单</li>
+              <li>项目画像展示</li>
+            </ul>
+          </div>
+          <div class="phase panel">
+            <h3>V0.2 生成闭环</h3>
+            <p>基于项目档案生成活动文案和初版经营计划，让用户马上获得可用成果。</p>
+            <ul>
+              <li>活动文案生成</li>
+              <li>成果编辑与版本</li>
+              <li>报告中心沉淀</li>
+            </ul>
+          </div>
+          <div class="phase panel">
+            <h3>V0.3 搜索增强</h3>
+            <p>政策搜索和平台案例搜索开始接入，并要求所有建议带来源。</p>
+            <ul>
+              <li>政策卡片</li>
+              <li>案例卡片</li>
+              <li>适配度评分</li>
+            </ul>
+          </div>
+          <div class="phase panel">
+            <h3>V0.4 定时运营</h3>
+            <p>推出每日推送和订阅规则，形成工作台的持续使用理由。</p>
+            <ul>
+              <li>定时任务</li>
+              <li>推送摘要</li>
+              <li>反馈回流</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">06 / Acceptance</div>
+            <h2>第一阶段验收口径</h2>
+          </div>
+          <p class="section-intro">
+            第一阶段不追求覆盖所有平台和复杂自动化，重点验证“填写业务信息后，CE 能持续生成更贴身的文旅经营内容”。
+          </p>
+        </div>
+
+        <div class="panel pad">
+          <table class="spec-table">
+            <tr>
+              <th>业务设置</th>
+              <td>用户完成表单和文件上传后，能得到项目画像，并在后续生成中被自动引用。</td>
+            </tr>
+            <tr>
+              <th>活动文案</th>
+              <td>生成内容明显包含项目所在地、业态、目标客群、预算和渠道特征。</td>
+            </tr>
+            <tr>
+              <th>内容规划</th>
+              <td>政策结果有来源链接、适配解释、材料清单和下一步计划。</td>
+            </tr>
+            <tr>
+              <th>案例寻找</th>
+              <td>案例卡片包含平台、玩法、推荐理由和可执行借鉴动作。</td>
+            </tr>
+            <tr>
+              <th>定时推送</th>
+              <td>每天自动生成一组相关情报，用户可以收藏、忽略或转为生成任务。</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      CompoundEye CE / 文旅创业者工作中台 PRD / 本页用于产品方向评审与后续功能拆解。
+    </div>
+  </footer>
+</body>
+</html>

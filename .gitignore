@@ -1,0 +1,77 @@
+# ============================================================================
+# CompoundEye 根目录 .gitignore
+# 覆盖 server/（Python 后端）和 CompoundEye/（Expo 前端）
+# 注意：CompoundEye/ 若内含独立 .git，删除后此 ignore 生效
+# ============================================================================
+
+# ======================== Python（后端 server/）=============================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+*.db
+*.db-journal
+
+# ======================== Node / Expo（前端 CompoundEye/）====================
+node_modules/
+.expo/
+dist/
+.expo-shared/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Expo 原生构建产物
+android/app/build/
+android/.gradle/
+ios/Pods/
+ios/build/
+
+# Metro bundler
+.metro-health-check*
+
+# Expo web 构建产物
+web-build/
+
+# ======================== 环境变量（含密钥，绝对不能提交）=====================
+.env
+.env.local
+.env.production
+!.env.example
+
+# ======================== 上传文件 / 运行时 =================================
+uploads/
+frontend-dist/
+*.log
+nohup.out
+server.pid
+
+# ======================== IDE / 编辑器 ======================================
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+
+# ======================== OS ================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ======================== Docker ============================================
+# （Dockerfile/docker-compose 保留，只忽略构建缓存）
+.docker/

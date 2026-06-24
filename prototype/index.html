@@ -1,0 +1,2028 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CompoundEye Prototype</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f5;
+      --surface-elevated: #ffffff;
+      --sidebar: #fafafa;
+      --sidebar-hover: #ececed;
+      --glass: rgba(255,255,255,0.72);
+      --glass-strong: rgba(255,255,255,0.9);
+      --glass-border: rgba(15,23,42,0.08);
+      --nav-hover: rgba(15,23,42,0.06);
+      --nav-active: rgba(15,23,42,0.09);
+      --text: #0a0a0a;
+      --muted: #6b7280;
+      --subtle: #a1a1aa;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --danger: #dc2626;
+      --danger-soft: rgba(220,38,38,0.1);
+      --success: #16a34a;
+      --accent: #0a0a0a;
+      --accent-contrast: #ffffff;
+      --accent-soft: #f4f4f5;
+      --shadow: rgba(0,0,0,0.1);
+      --brand: "Cinzel", Georgia, "Times New Roman", "Songti SC", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        linear-gradient(180deg, rgba(244,244,245,0.62), rgba(255,255,255,0) 240px),
+        var(--bg);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    .icon {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100%;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 316px;
+      flex: none;
+      padding: 12px;
+    }
+
+    .drawer {
+      height: calc(100vh - 24px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      background: var(--glass);
+      box-shadow: 0 18px 28px var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 22px 18px 10px;
+    }
+    .brand img { width: 28px; height: 28px; }
+    .brand b {
+      font-family: var(--brand);
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .project-switch {
+      margin: 8px 14px 10px;
+      padding: 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      background: var(--glass-strong);
+      text-align: left;
+    }
+    .project-switch small,
+    .section-label,
+    .eyebrow {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .project-switch strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 14px;
+    }
+    .project-switch span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .main-action,
+    .ghost-action,
+    .text-action,
+    .icon-btn {
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .main-action {
+      color: var(--accent-contrast);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .ghost-action {
+      background: var(--surface-elevated);
+      border-color: var(--border);
+    }
+    .text-action {
+      color: var(--muted);
+    }
+    .icon-btn {
+      width: 36px;
+      padding: 0;
+      color: var(--muted);
+      background: transparent;
+    }
+    .main-action:hover,
+    .ghost-action:hover,
+    .text-action:hover,
+    .icon-btn:hover,
+    .nav-item:hover,
+    .project-switch:hover {
+      background: var(--nav-hover);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .main-action:hover { color: var(--accent-contrast); background: #1f1f23; }
+
+    .new-project {
+      margin: 0 14px 10px;
+      width: calc(100% - 28px);
+    }
+
+    .section-label {
+      margin: 18px 18px 8px;
+      display: block;
+    }
+
+    .nav {
+      padding: 0 8px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border: 0;
+      border-radius: 16px;
+      background: transparent;
+      padding: 10px 12px;
+      text-align: left;
+      margin-bottom: 3px;
+    }
+    .nav-item.active { background: var(--nav-active); }
+    .nav-ico {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--surface);
+      flex: none;
+    }
+    .nav-item.active .nav-ico {
+      color: var(--accent-contrast);
+      background: var(--accent);
+    }
+    .nav-text strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .nav-text span {
+      color: var(--muted);
+      display: block;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .user-card {
+      margin: 12px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      background: var(--glass-strong);
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+    .user-card strong { display: block; font-size: 13px; }
+    .user-card span { display: block; color: var(--muted); font-size: 11px; }
+
+    .main {
+      min-width: 0;
+      flex: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar-wrap {
+      padding: 14px 22px 6px;
+      flex: none;
+    }
+    .topbar {
+      max-width: 1180px;
+      margin: 0 auto;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px 8px 16px;
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      background: var(--glass);
+      box-shadow: 0 12px 24px rgba(0,0,0,.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .topbar-title { min-width: 0; flex: 1; }
+    .topbar-title h1 {
+      margin: 0;
+      font-family: var(--brand);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-title p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .topbar-actions {
+      align-items: center;
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .menu-btn { display: none; }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 22px 92px;
+    }
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+    .grid.two { grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .card,
+    .panel,
+    .list-row,
+    .result-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-elevated);
+    }
+    .card { padding: 16px; }
+    .panel { overflow: hidden; }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-head h2,
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .panel-head p,
+    .card-sub {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .head-ico {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--surface);
+      flex: none;
+    }
+    .panel-body { padding: 16px; }
+
+    .hero-card {
+      min-height: 220px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 240px;
+      gap: 20px;
+      align-items: stretch;
+      overflow: hidden;
+    }
+    .project-stamp {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 20% 16%, rgba(10,10,10,.08), transparent 34%),
+        repeating-linear-gradient(135deg, rgba(10,10,10,.06) 0 1px, transparent 1px 10px),
+        var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+    }
+    .project-stamp img { width: 56px; height: 56px; }
+    .project-stamp b {
+      font-family: var(--brand);
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+    }
+    .metric b { display: block; font-size: 22px; }
+    .metric span { color: var(--muted); font-size: 11px; }
+
+    .quick {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .quick button {
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      padding: 13px;
+    }
+    .quick button:hover { border-color: var(--border-strong); background: var(--surface); }
+    .quick strong { font-size: 13px; }
+    .quick span { color: var(--muted); font-size: 11px; line-height: 1.4; }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .list-row {
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      text-align: left;
+      width: 100%;
+    }
+    button.list-row:hover { background: var(--surface); border-color: var(--border-strong); }
+    .list-row strong { display: block; font-size: 13px; }
+    .list-row span, .muted { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .list-row time { color: var(--subtle); font-size: 11px; margin-left: auto; white-space: nowrap; }
+    .list-row.on { background: var(--surface); border-color: var(--border-strong); }
+
+    .convo-row { flex-direction: column; gap: 4px; align-items: stretch; }
+    .convo-row .convo-top { display: flex; align-items: baseline; gap: 8px; }
+    .convo-row .convo-top strong { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .convo-row .preview { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 22px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface-elevated);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .badge.dark { color: var(--accent-contrast); background: var(--accent); border-color: var(--accent); }
+    .badge.ok { color: var(--success); border-color: rgba(22,163,74,.28); }
+    .badge.fail { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      padding: 10px 11px;
+      min-height: 40px;
+    }
+    textarea {
+      min-height: 94px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .chip.on {
+      color: var(--accent-contrast);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .chat-shell {
+      min-height: calc(100vh - 188px);
+      display: block;
+      position: relative;
+    }
+    .chat-panel {
+      min-height: 620px;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar { transition: width .2s ease; }
+    .nav-toggle { display: inline-flex; }
+
+    .content.chat-mode {
+      display: flex;
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: hidden;
+      padding: 0;
+    }
+    .content.chat-mode .page {
+      display: flex;
+      flex: 1 1 0;
+      height: auto;
+      max-width: none;
+      min-height: 0;
+    }
+    .content.chat-mode .chat-shell {
+      display: flex;
+      flex: 1 1 0;
+      gap: 0;
+      min-height: 0;
+      width: 100%;
+    }
+    .content.chat-mode .chat-panel {
+      border: 0;
+      border-radius: 0;
+      flex: 1 1 0;
+      min-height: 0;
+    }
+
+    .sidebar.collapsed { width: 0; padding: 0; }
+    .sidebar.collapsed .drawer { opacity: 0; pointer-events: none; }
+    .messages {
+      flex: 1;
+      padding: 18px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .msg {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .msg.user { justify-content: flex-end; }
+    .bubble {
+      max-width: 76%;
+      border-radius: 18px;
+      padding: 11px 14px;
+      background: var(--surface);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .msg.ai .bubble {
+      max-width: 88%;
+      background: transparent;
+      padding: 0;
+    }
+    .ai-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .ai-mark img {
+      width: 18px;
+      height: 18px;
+      filter: invert(1);
+    }
+    .composer {
+      margin: 0 16px 16px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--surface-elevated);
+      overflow: hidden;
+      box-shadow: 0 8px 14px rgba(0,0,0,.07);
+    }
+    .composer textarea {
+      min-height: 62px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .composer-tools {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding: 6px 8px;
+    }
+    .reply-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .message-action {
+      min-height: 30px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .history-popover {
+      position: fixed;
+      top: 82px;
+      right: 22px;
+      z-index: 18;
+      width: min(340px, calc(100vw - 44px));
+      max-height: calc(100vh - 118px);
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      background: var(--glass);
+      box-shadow: 0 18px 36px rgba(0,0,0,.14);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .history-popover .panel-head,
+    .history-popover .panel-body {
+      background: transparent;
+    }
+    .history-popover .panel-body {
+      max-height: calc(100vh - 190px);
+      overflow-y: auto;
+    }
+    .history-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 17;
+      border: 0;
+      background: transparent;
+    }
+    .convo-row {
+      display: block;
+    }
+    .convo-row.on {
+      background: var(--nav-active);
+      border-color: var(--border-strong);
+    }
+    .convo-top {
+      align-items: center;
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      width: 100%;
+    }
+    .convo-top time {
+      color: var(--subtle);
+      font-size: 10.5px;
+      margin-left: 8px;
+      white-space: nowrap;
+    }
+    .preview {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .result-card {
+      padding: 14px;
+    }
+    .result-card h3 {
+      margin: 8px 0 6px;
+      font-size: 14px;
+    }
+    .result-card p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      margin: 0 0 10px;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border-strong);
+    }
+    .step.on .dot {
+      background: var(--accent);
+      animation: pulse 1s infinite alternate;
+    }
+    @keyframes pulse { from { transform: scale(.85); opacity: .45; } to { transform: scale(1.2); opacity: 1; } }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      width: fit-content;
+      max-width: 100%;
+    }
+    .tab {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .tab.on {
+      color: var(--text);
+      background: var(--surface-elevated);
+      box-shadow: 0 1px 2px rgba(0,0,0,.06);
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .day {
+      min-height: 58px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 7px;
+      text-align: left;
+      font-size: 12px;
+    }
+    .day.has { background: var(--surface-elevated); border-color: var(--border-strong); }
+    .day.on { color: var(--accent-contrast); background: var(--accent); border-color: var(--accent); }
+
+    .report-body {
+      min-height: 360px;
+      line-height: 1.72;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+    .source-list {
+      margin: 14px 0 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 20;
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      background: var(--glass-strong);
+      box-shadow: 0 14px 28px rgba(0,0,0,.13);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 6px;
+    }
+    .bottom-nav button {
+      flex: 1;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .bottom-nav button.on {
+      color: var(--accent-contrast);
+      background: var(--accent);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      background: rgba(10,10,10,.45);
+      padding: 10vh 18px 18px;
+    }
+    .modal.show { display: flex; }
+    .modal-card {
+      width: 520px;
+      max-width: 100%;
+      max-height: 82vh;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface-elevated);
+      box-shadow: 0 24px 60px var(--shadow);
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 60;
+      transform: translateY(24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .18s ease;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 12px 28px rgba(0,0,0,.18);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .app { display: block; }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 310px;
+        z-index: 30;
+        transform: translateX(-104%);
+        transition: transform .2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .drawer { height: calc(100vh - 24px); }
+      .main { height: 100vh; }
+      .menu-btn { display: inline-flex; }
+      .nav-toggle { display: none; }
+      .topbar-wrap { padding: 10px 12px 4px; }
+      .content { padding: 14px 12px 88px; }
+      .grid.two, .grid.three, .grid.four, .result-grid, .chat-shell, .hero-card {
+        grid-template-columns: 1fr;
+      }
+      .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-grid { grid-template-columns: 1fr; }
+      .metric-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .chat-panel { min-height: 560px; }
+      .content.chat-mode .chat-panel { min-height: 0; }
+      .content.chat-mode .composer { margin-bottom: 78px; }
+      .history-popover {
+        top: 74px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: min(54vh, 480px);
+      }
+      .history-popover .panel-body {
+        max-height: calc(min(54vh, 480px) - 64px);
+      }
+      .bottom-nav { display: flex; }
+      .topbar .ghost-action.optional { display: none; }
+    }
+
+    @media (max-width: 560px) {
+      .content:not(.chat-mode) {
+        padding: 10px 10px 86px;
+      }
+      .grid {
+        gap: 10px;
+      }
+      .panel-head {
+        gap: 8px;
+        padding: 10px 12px;
+      }
+      .panel-body,
+      .card,
+      .result-card {
+        padding: 12px;
+      }
+      .head-ico,
+      .nav-ico {
+        border-radius: 9px;
+        height: 30px;
+        width: 30px;
+      }
+      .panel-head h2,
+      .card h2 {
+        font-size: 14px;
+      }
+      .panel-head p,
+      .card-sub,
+      .list-row span,
+      .muted {
+        font-size: 11px;
+      }
+      .hero-card {
+        grid-template-columns: minmax(0, 1fr) 108px;
+        gap: 10px;
+        min-height: 0;
+      }
+      .hero-card h2 {
+        font-size: 22px !important;
+        margin: 7px 0 6px !important;
+      }
+      .project-stamp {
+        border-radius: 12px;
+        padding: 12px;
+      }
+      .project-stamp img {
+        height: 38px;
+        width: 38px;
+      }
+      .project-stamp b {
+        font-size: 20px;
+      }
+      .metric-row {
+        gap: 7px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-top: 12px;
+      }
+      .metric {
+        border-radius: 10px;
+        padding: 9px;
+      }
+      .metric b {
+        font-size: 19px;
+      }
+      .quick {
+        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .quick button {
+        border-radius: 12px;
+        min-height: 76px;
+        padding: 10px;
+      }
+      .quick .nav-ico {
+        height: 28px;
+        width: 28px;
+      }
+      .quick strong,
+      .list-row strong {
+        font-size: 12.5px;
+      }
+      .quick span {
+        font-size: 10.5px;
+      }
+      .list {
+        gap: 6px;
+      }
+      .list-row {
+        border-radius: 12px;
+        gap: 8px;
+        padding: 9px;
+      }
+      .form-grid {
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .field {
+        gap: 5px;
+      }
+      label {
+        font-size: 11px;
+      }
+      input,
+      textarea,
+      select {
+        border-radius: 9px;
+        min-height: 36px;
+        padding: 8px 9px;
+      }
+      textarea {
+        min-height: 78px;
+      }
+      .chips {
+        gap: 6px;
+      }
+      .chip,
+      .badge {
+        font-size: 10.5px;
+        padding: 5px 8px;
+      }
+      .result-grid {
+        gap: 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .result-card h3 {
+        font-size: 13px;
+        margin: 6px 0 5px;
+      }
+      .result-card p {
+        font-size: 11px;
+        line-height: 1.45;
+      }
+      .calendar {
+        gap: 4px;
+      }
+      .day {
+        border-radius: 9px;
+        font-size: 11px;
+        min-height: 46px;
+        padding: 5px;
+      }
+      .topbar-title h1 { font-size: 14px; }
+      .topbar { border-radius: 24px; align-items: flex-start; }
+      .bubble { max-width: 88%; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10.5V20h14v-9.5"/><path d="M9.5 20v-5h5v5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v5h5"/><path d="M9.5 13h5"/><path d="M9.5 17h4"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14v10H8l-3 3z"/><path d="M8 9h8"/><path d="M8 12h5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m15 9-2 6-4 2 2-6z"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.5 2.5 0 0 0-3.5-3.5l-10 10z"/><path d="m14 7 3 3"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 6h6l2 2h8v10H4z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7z"/><path d="m12 13 8-9"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="m18 6-12 12"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h11v11H8z"/><path d="M5 16V5h11"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h12l2 2v14H5z"/><path d="M8 4v6h8"/><path d="M8 20v-6h8v6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="drawer">
+        <div class="brand">
+          <img src="../CompoundEye/src/imgs/compound-eye-logo.svg" alt="CompoundEye" />
+          <b>CompoundEye</b>
+          <button class="icon-btn menu-btn" onclick="closeSidebar()" aria-label="关闭侧栏"><svg class="icon"><use href="#i-x"/></svg></button>
+        </div>
+
+        <button class="project-switch" onclick="openProjectModal()">
+          <small>Current Project</small>
+          <strong id="sideProjectName">溪南古镇夜游</strong>
+          <span id="sideProjectMeta">古镇街区 · 浙江湖州</span>
+        </button>
+        <button class="main-action new-project" onclick="openNewProject()"><svg class="icon"><use href="#i-plus"/></svg>新建项目</button>
+
+        <div class="chat-entry">
+          <button class="nav-item" id="chatEntry" onclick="go('chat')">
+            <span class="nav-ico"><svg class="icon"><use href="#i-chat"/></svg></span>
+            <span class="nav-text"><strong>项目对话</strong><span>带项目上下文的 AI</span></span>
+          </button>
+        </div>
+
+        <span class="section-label">Workspace</span>
+        <nav class="nav" id="nav"></nav>
+
+        <div class="user-card">
+          <div class="avatar">CE</div>
+          <div>
+            <strong>运营者账号</strong>
+            <span>项目制 AI 工作台原型</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar-wrap">
+        <div class="topbar">
+          <button class="icon-btn menu-btn" onclick="openSidebar()" aria-label="展开侧栏"><svg class="icon"><use href="#i-menu"/></svg></button>
+          <button class="icon-btn nav-toggle" onclick="toggleSidebar()" aria-label="收起侧栏"><svg class="icon"><use href="#i-panel"/></svg></button>
+          <div class="topbar-title">
+            <h1 id="pageTitle">项目工作台</h1>
+            <p id="pageSub">溪南古镇夜游 · 当前项目运营总览</p>
+          </div>
+          <div class="topbar-actions" id="topActions"></div>
+        </div>
+      </div>
+      <section class="content" id="content">
+        <div class="page" id="page"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav"></nav>
+
+  <div class="modal" id="projectModal" onclick="if(event.target.id==='projectModal') closeProjectModal()">
+    <div class="modal-card">
+      <div class="panel-head">
+        <div class="head-ico"><svg class="icon"><use href="#i-folder"/></svg></div>
+        <div style="flex:1">
+          <h2>项目切换</h2>
+          <p>选择后，页面数据会切换到对应项目</p>
+        </div>
+        <button class="icon-btn" onclick="closeProjectModal()"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="panel-body" id="projectModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="newProjectModal" onclick="if(event.target.id==='newProjectModal') closeNewProject()">
+    <div class="modal-card">
+      <div class="panel-head">
+        <div class="head-ico"><svg class="icon"><use href="#i-plus"/></svg></div>
+        <div style="flex:1">
+          <h2>创建文旅项目</h2>
+          <p>原型会把新项目保存在浏览器本地</p>
+        </div>
+        <button class="icon-btn" onclick="closeNewProject()"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <div class="field full"><label>项目名称</label><input id="newName" value="溪岸营地周末计划" /></div>
+          <div class="field"><label>项目类型</label><select id="newType"><option>营地露营</option><option>村落运营</option><option>景区活动</option><option>民宿集群</option></select></div>
+          <div class="field"><label>所在地</label><input id="newLocation" value="浙江湖州" /></div>
+          <div class="field full"><label>一句话描述</label><textarea id="newDesc">围绕亲子露营、轻食、自然教育做周末引流。</textarea></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button class="ghost-action" onclick="closeNewProject()">取消</button>
+          <button class="main-action" onclick="createProject()">创建并进入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已保存</div>
+
+  <script>
+    const logo = '../CompoundEye/src/imgs/compound-eye-logo.svg';
+    const routes = [
+      ['dashboard', '项目工作台', '总览、待办与最近结果', 'i-home'],
+      ['profile', '项目档案', '长期上下文与附件', 'i-file'],
+      ['chat', '项目对话', '带项目上下文的 AI', 'i-chat'],
+      ['tasks', '定时推送', '情报任务与日历', 'i-clock'],
+      ['cases', '案例寻找', '相似项目和玩法', 'i-compass'],
+      ['search', '政策与内容搜索', '来源和总结报告', 'i-search'],
+      ['copywriting', '文案生成', '活动方案和多渠道文案', 'i-pen'],
+      ['reports', '报告记录', '沉淀生成结果', 'i-folder']
+    ];
+
+    let state = loadState();
+    let route = state.route || 'dashboard';
+    let selectedReportId = state.selectedReportId || state.reports[0]?.id || null;
+    let copyTab = '方案';
+    let historyOpen = false;
+    let busy = null;
+
+    function defaultState() {
+      const projects = [
+        {
+          id: 'p1',
+          name: '溪南古镇夜游',
+          type: '古镇街区',
+          location: '浙江湖州',
+          stage: '试运营',
+          owner: '溪南运营管理有限公司',
+          contact: '林岚',
+          desc: '以古镇夜游、非遗手作、亲子研学和周末轻度假为核心的街区运营项目。',
+          resources: '古桥、河埠、老街、非遗手作坊、临水民宿、夜游灯光动线。',
+          goals: '三个月内提升周末客流，形成亲子研学和夜游市集两条稳定产品线。',
+          limits: '预算有限，活动搭建不能影响居民生活，夜间噪音需要控制。',
+          updated: '今天'
+        },
+        {
+          id: 'p2',
+          name: '青禾村共创营地',
+          type: '村落运营',
+          location: '安徽宣城',
+          stage: '筹备期',
+          owner: '青禾村集体合作社',
+          contact: '陈予',
+          desc: '结合茶田、露营、村民共创和自然教育的乡村运营项目。',
+          resources: '茶田、竹林、村委会闲置空间、村民手作资源。',
+          goals: '建立周末体验产品，并找到第一批城市亲子客群。',
+          limits: '停车容量有限，雨天替代方案不足。',
+          updated: '昨天'
+        }
+      ];
+      return {
+        route: 'dashboard',
+        activeProjectId: 'p1',
+        projects,
+        activeConversationId: 'c1',
+        conversations: {
+          p1: [
+            {
+              id: 'c1',
+              title: '夜游手作季可行性',
+              updated: '今天 10:24',
+              messages: [
+                { role: 'user', text: '帮我判断夜游手作季适不适合现在做。' },
+                { role: 'ai', text: '从项目档案看，溪南古镇已经具备夜间动线、手作坊和亲子客群基础。建议先做 2 个周末的小规模验证，重点观察预约转化、停留时长和二次传播。' }
+              ]
+            }
+          ],
+          p2: []
+        },
+        reports: [
+          {
+            id: 'r1',
+            projectId: 'p1',
+            type: '政策搜索报告',
+            title: '湖州文旅消费季政策适配简报',
+            time: '今天 09:30',
+            source: '政策与内容搜索',
+            content: '关键发现：\n1. 市级文旅消费活动正在征集夜游、非遗、亲子类项目。\n2. 项目与“夜间消费场景”“传统文化体验”“周末短途游”三个方向适配度较高。\n\n建议行动：\n1. 准备 2 页项目介绍和过往活动照片。\n2. 将夜游手作季包装为“非遗夜间消费体验”。\n3. 本周联系区文旅窗口确认申报材料。',
+            sources: ['湖州市文化广电旅游局公开通知', '浙江省文旅消费促进活动公告']
+          },
+          {
+            id: 'r2',
+            projectId: 'p1',
+            type: '活动方案',
+            title: '溪南夜游手作季活动方案',
+            time: '昨天 18:10',
+            source: '文案生成',
+            content: '活动定位：晚风、灯影、手作、轻食。\n\n核心流程：\n18:30 游客签到，领取夜游地图。\n19:00 老街灯影导览。\n19:40 非遗手作体验。\n20:30 河埠轻食与打卡。\n\n执行重点：控制单场人数，设置预约制，强化短视频出片点。',
+            sources: ['项目档案', '用户输入的活动预算和渠道']
+          }
+        ],
+        tasks: [
+          { id: 't1', projectId: 'p1', title: '每日政策巡检', type: '政策搜索', rule: '每天 08:00', status: '运行中', next: '明天 08:00' },
+          { id: 't2', projectId: 'p1', title: '周末案例监测', type: '案例监测', rule: '每周一 10:00', status: '暂停', next: '下周一 10:00' }
+        ],
+        cases: [],
+        searchResults: [],
+        copyResult: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem('ce-prototype-state-v2');
+        return raw ? JSON.parse(raw) : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      state.route = route;
+      state.selectedReportId = selectedReportId;
+      localStorage.setItem('ce-prototype-state', JSON.stringify(state));
+    }
+
+    function activeProject() {
+      return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0];
+    }
+
+    function projectReports() {
+      return state.reports.filter(r => r.projectId === activeProject().id);
+    }
+
+    function projectTasks() {
+      return state.tasks.filter(t => t.projectId === activeProject().id);
+    }
+
+    function projectConversations() {
+      return state.conversations[activeProject().id] || (state.conversations[activeProject().id] = []);
+    }
+
+    function activeConversation() {
+      const list = projectConversations();
+      let conv = list.find(c => c.id === state.activeConversationId);
+      if (!conv) { conv = list[0] || null; state.activeConversationId = conv?.id || null; }
+      return conv;
+    }
+
+    function conversationMessages() {
+      return activeConversation()?.messages || [];
+    }
+
+    function icon(id) {
+      return `<svg class="icon"><use href="#${id}"/></svg>`;
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function go(next) {
+      route = next;
+      closeSidebar();
+      saveState();
+      render();
+    }
+
+    function render() {
+      const p = activeProject();
+      document.getElementById('sideProjectName').textContent = p.name;
+      document.getElementById('sideProjectMeta').textContent = `${p.type} · ${p.location}`;
+      const meta = routes.find(r => r[0] === route) || routes[0];
+      document.getElementById('pageTitle').textContent = meta[1];
+      document.getElementById('pageSub').textContent = `${p.name} · ${meta[2]}`;
+      renderNav();
+      renderBottomNav();
+      renderTopActions();
+      const page = document.getElementById('page');
+      page.innerHTML = ({
+        dashboard: viewDashboard,
+        profile: viewProfile,
+        chat: viewChat,
+        tasks: viewTasks,
+        cases: viewCases,
+        search: viewSearch,
+        copywriting: viewCopywriting,
+        reports: viewReports
+      }[route] || viewDashboard)();
+      document.getElementById('content').classList.toggle('chat-mode', route === 'chat');
+      bindPage();
+      saveState();
+    }
+
+    function renderNav() {
+      document.getElementById('nav').innerHTML = routes.filter(r => r[0] !== 'chat').map(r => `
+        <button class="nav-item ${route === r[0] ? 'active' : ''}" onclick="go('${r[0]}')">
+          <span class="nav-ico">${icon(r[3])}</span>
+          <span class="nav-text"><strong>${r[1]}</strong><span>${r[2]}</span></span>
+        </button>
+      `).join('');
+      document.getElementById('chatEntry').classList.toggle('active', route === 'chat');
+    }
+
+    function renderBottomNav() {
+      const tabs = [
+        ['dashboard', '工作台'],
+        ['chat', '对话'],
+        ['search', '搜索'],
+        ['copywriting', '生成'],
+        ['reports', '报告']
+      ];
+      document.getElementById('bottomNav').innerHTML = tabs.map(t => `
+        <button class="${route === t[0] ? 'on' : ''}" onclick="go('${t[0]}')">${t[1]}</button>
+      `).join('');
+    }
+
+    function renderTopActions() {
+      const actions = document.getElementById('topActions');
+      if (route === 'dashboard') {
+        actions.innerHTML = `<button class="ghost-action optional" onclick="openProjectModal()">切换项目</button><button class="main-action" onclick="go('chat')">${icon('i-chat')}继续对话</button>`;
+      } else if (route === 'chat') {
+        actions.innerHTML = `<button class="ghost-action optional" onclick="newConversation()">${icon('i-plus')}新对话</button><button class="main-action" onclick="toggleHistory()">${icon('i-chat')}历史对话</button>`;
+      } else if (route === 'reports') {
+        actions.innerHTML = `<button class="ghost-action optional" onclick="copyReport()">${icon('i-copy')}复制</button><button class="main-action" onclick="window.print()">${icon('i-file')}打印</button>`;
+      } else {
+        actions.innerHTML = `<button class="ghost-action optional" onclick="go('dashboard')">返回工作台</button>`;
+      }
+    }
+
+    function viewDashboard() {
+      const p = activeProject();
+      const reports = projectReports().slice(0, 4);
+      const tasks = projectTasks().slice(0, 3);
+      return `
+        <div class="grid two">
+          <section class="card hero-card">
+            <div>
+              <span class="eyebrow">Project OS</span>
+              <h2 style="font-size:28px;margin:10px 0 8px">${esc(p.name)}</h2>
+              <p class="muted" style="max-width:620px">${esc(p.desc)}</p>
+              <div class="metric-row">
+                <div class="metric"><b>${projectReports().length}</b><span>项目报告</span></div>
+                <div class="metric"><b>${projectTasks().length}</b><span>定时任务</span></div>
+                <div class="metric"><b>${(state.conversations[p.id] || []).reduce((n, c) => n + c.messages.length, 0)}</b><span>对话消息</span></div>
+              </div>
+            </div>
+            <div class="project-stamp">
+              <img src="${logo}" alt="" />
+              <div><b>CE</b><p class="muted">${esc(p.type)}<br>${esc(p.location)} · ${esc(p.stage)}</p></div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div class="head-ico">${icon('i-bell')}</div><div><h2>项目提醒</h2><p>基于当前项目档案</p></div></div>
+            <div class="panel-body list">
+              ${suggestions().map(s => `<button class="list-row" onclick="go('${s.route}')"><div>${icon(s.icon)}</div><div><strong>${s.title}</strong><span>${s.body}</span></div></button>`).join('')}
+            </div>
+          </section>
+        </div>
+        <section class="card" style="margin-top:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div><h2>快捷入口</h2><p class="card-sub">把 PRD 的核心能力做成独立入口</p></div></div>
+          <div class="quick">
+            ${[
+              ['chat','i-chat','继续对话','带入当前项目上下文'],
+              ['search','i-search','找政策','地域、时间、来源可控'],
+              ['cases','i-compass','找案例','相似项目和传播玩法'],
+              ['copywriting','i-pen','生成文案','活动方案和多渠道内容'],
+              ['tasks','i-clock','定时推送','自然语言创建任务']
+            ].map(q => `<button onclick="go('${q[0]}')"><span class="nav-ico">${icon(q[1])}</span><strong>${q[2]}</strong><span>${q[3]}</span></button>`).join('')}
+          </div>
+        </section>
+        <div class="grid two" style="margin-top:14px">
+          <section class="panel">
+            <div class="panel-head"><div class="head-ico">${icon('i-folder')}</div><div style="flex:1"><h2>最近报告</h2><p>生成内容会沉淀在这里</p></div><button class="ghost-action" onclick="go('reports')">查看全部</button></div>
+            <div class="panel-body list">${reports.length ? reports.map(reportRow).join('') : emptyRow('还没有报告', '完成一次搜索或生成后会出现报告')}</div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div class="head-ico">${icon('i-clock')}</div><div style="flex:1"><h2>定时任务</h2><p>自动情报推送的雏形</p></div><button class="ghost-action" onclick="go('tasks')">管理</button></div>
+            <div class="panel-body list">${tasks.length ? tasks.map(taskRow).join('') : emptyRow('暂无任务', '用自然语言创建第一条推送任务')}</div>
+          </section>
+        </div>
+      `;
+    }
+
+    function suggestions() {
+      const p = activeProject();
+      return [
+        { route: 'search', icon: 'i-search', title: '先查一轮近期政策', body: `${p.location} 的文旅、消费、乡村振兴政策可能影响项目包装。` },
+        { route: 'copywriting', icon: 'i-pen', title: '把活动想法变成方案', body: '输入时间、地点、预算，生成执行清单和宣传文案。' },
+        { route: 'profile', icon: 'i-file', title: '补全项目档案', body: '资源、目标客群和限制越完整，AI 输出越贴近项目。' }
+      ];
+    }
+
+    function viewProfile() {
+      const p = activeProject();
+      return `
+        <section class="panel">
+          <div class="panel-head"><div class="head-ico">${icon('i-file')}</div><div style="flex:1"><h2>项目档案</h2><p>保存后会作为 AI 对话和生成的长期上下文</p></div><button class="ghost-action" onclick="aiFillProfile()">让 AI 帮我补全</button><button class="main-action" onclick="saveProfile()">保存档案</button></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>项目名称</label><input id="profileName" value="${esc(p.name)}"></div>
+              <div class="field"><label>项目类型</label><input id="profileType" value="${esc(p.type)}"></div>
+              <div class="field"><label>所在地</label><input id="profileLocation" value="${esc(p.location)}"></div>
+              <div class="field"><label>当前阶段</label><select id="profileStage">${['想法期','筹备期','试运营','运营中'].map(x => `<option ${x===p.stage?'selected':''}>${x}</option>`).join('')}</select></div>
+              <div class="field"><label>运营主体</label><input id="profileOwner" value="${esc(p.owner)}"></div>
+              <div class="field"><label>联系人</label><input id="profileContact" value="${esc(p.contact)}"></div>
+              <div class="field full"><label>项目描述</label><textarea id="profileDesc">${esc(p.desc)}</textarea></div>
+              <div class="field full"><label>资源条件</label><textarea id="profileResources">${esc(p.resources)}</textarea></div>
+              <div class="field full"><label>经营目标</label><textarea id="profileGoals">${esc(p.goals)}</textarea></div>
+              <div class="field full"><label>主要限制</label><textarea id="profileLimits">${esc(p.limits)}</textarea></div>
+            </div>
+            <div class="card" style="margin-top:14px;background:var(--surface)">
+              <span class="eyebrow">Attachments</span>
+              <p class="muted">原型不真实上传文件，但保留交互位置。正式版支持 PDF、Word、PPT、Excel、TXT。</p>
+              <div class="chips"><span class="chip on">项目介绍.pdf</span><span class="chip">招商手册.pptx</span><button class="chip" onclick="toast('已模拟添加附件')">添加附件</button></div>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function viewChat() {
+      const p = activeProject();
+      const conv = activeConversation();
+      const msgs = conversationMessages();
+      return `
+        <div class="chat-shell">
+          <section class="panel chat-panel">
+            <div class="messages" id="messageList">
+              ${msgs.length ? msgs.map(messageHtml).join('') : `<div style="margin:auto;text-align:center;max-width:480px"><h2 style="font-family:var(--brand);font-size:30px">开始围绕项目思考</h2><p class="muted">可以问政策、案例、活动方向，也可以上传资料让 AI 分析。</p></div>`}
+            </div>
+            <div class="composer">
+              <textarea id="chatInput" placeholder="询问这个项目的任何问题，例如：帮我把周末活动想法整理成执行方案"></textarea>
+              <div class="composer-tools">
+                <div><button class="icon-btn" onclick="toast('已模拟添加附件')">${icon('i-plus')}</button><button class="ghost-action" onclick="toast('联网搜索已开启')">${icon('i-search')}联网搜索</button></div>
+                <button class="main-action" onclick="sendChat()">${icon('i-send')}发送</button>
+              </div>
+            </div>
+          </section>
+          ${historyOpen ? `
+            <button class="history-scrim" onclick="toggleHistory()" aria-label="关闭历史对话"></button>
+            <aside class="history-popover">
+              <div class="panel-head"><div class="head-ico">${icon('i-chat')}</div><div style="flex:1"><h2>历史对话</h2><p>${esc(p.name)} 的对话记录</p></div><button class="icon-btn" onclick="newConversation()" aria-label="新对话">${icon('i-plus')}</button></div>
+              <div class="panel-body list">${conversationListHtml()}</div>
+            </aside>
+          ` : ''}
+        </div>`;
+    }
+
+    function conversationListHtml() {
+      const list = projectConversations();
+      if (!list.length) return emptyRow('还没有对话', '点击“新对话”开始第一段项目对话');
+      return list.map(c => {
+        const last = c.messages[c.messages.length - 1];
+        const preview = last ? last.text : '空对话';
+        const on = c.id === state.activeConversationId;
+        return `<button class="list-row convo-row ${on ? 'on' : ''}" onclick="openConversation('${c.id}')">
+          <div class="convo-top"><strong>${esc(c.title)}</strong><time>${esc(c.updated)}</time></div>
+          <span class="preview muted">${esc(preview)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function viewTasks() {
+      const tasks = projectTasks();
+      return `
+        <div class="grid two">
+          <section class="panel">
+            <div class="panel-head"><div class="head-ico">${icon('i-bell')}</div><div style="flex:1"><h2>自然语言创建任务</h2><p>先让 AI 整理，再保存结构化任务</p></div></div>
+            <div class="panel-body">
+              <div class="field"><label>任务描述</label><textarea id="taskPrompt">每天早上八点帮我找有利于这个项目的政策，然后生成一份简报。</textarea></div>
+              <div style="display:flex;gap:8px;margin:12px 0"><button class="main-action" onclick="parseTask()">AI 整理任务</button><button class="ghost-action" onclick="runTaskNow()">手动执行一次</button></div>
+              <div class="form-grid">
+                <div class="field"><label>任务名称</label><input id="taskTitle" value="每日政策巡检"></div>
+                <div class="field"><label>任务类型</label><select id="taskType"><option>政策搜索</option><option>案例监测</option><option>内容热点</option><option>综合情报</option></select></div>
+                <div class="field"><label>执行频率</label><select id="taskRule"><option>每天 08:00</option><option>每周一 10:00</option><option>每月 1 日 09:00</option></select></div>
+                <div class="field"><label>搜索范围</label><select id="taskScope"><option>市、省、全国</option><option>本地县市</option><option>相似地区</option></select></div>
+                <div class="field full"><label>关键词</label><input id="taskKeys" value="文旅消费、夜游经济、非遗体验、亲子研学"></div>
+              </div>
+              <button class="main-action" style="margin-top:14px" onclick="saveTask()">保存任务</button>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div class="head-ico">${icon('i-clock')}</div><div><h2>五月任务日历</h2><p>点击日期查看当天报告</p></div></div>
+            <div class="panel-body"><div class="calendar">${calendarHtml()}</div></div>
+          </section>
+        </div>
+        <section class="panel" style="margin-top:14px">
+          <div class="panel-head"><div class="head-ico">${icon('i-folder')}</div><div><h2>任务列表</h2><p>原型支持保存、暂停和手动执行</p></div></div>
+          <div class="panel-body list">${tasks.length ? tasks.map(taskRow).join('') : emptyRow('暂无任务','创建后会出现在这里')}</div>
+        </section>`;
+    }
+
+    function viewCases() {
+      return `
+        <section class="panel">
+          <div class="panel-head"><div class="head-ico">${icon('i-compass')}</div><div style="flex:1"><h2>案例寻找</h2><p>寻找相似项目、活动玩法和传播案例</p></div><button class="main-action" onclick="startCases()">${icon('i-search')}开始寻找</button></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>搜索目标</label><select id="caseGoal"><option>找活动玩法</option><option>找相似项目</option><option>找传播案例</option><option>找商业模式</option></select></div>
+              <div class="field"><label>地域范围</label><select><option>本地与同省</option><option>全国</option><option>相似地区</option></select></div>
+              <div class="field full"><label>平台选择</label><div class="chips" id="casePlatforms">${['网页','小红书','抖音','美团','公众号','政府网站'].map((x,i)=>`<button class="chip ${i<3?'on':''}" onclick="this.classList.toggle('on')">${x}</button>`).join('')}</div></div>
+              <div class="field full"><label>补充关键词</label><input value="夜游、非遗手作、亲子、周末短途"></div>
+            </div>
+            <div id="caseResults" style="margin-top:16px">${casesContent()}</div>
+          </div>
+        </section>`;
+    }
+
+    function viewSearch() {
+      return `
+        <section class="panel">
+          <div class="panel-head"><div class="head-ico">${icon('i-search')}</div><div style="flex:1"><h2>政策与内容搜索</h2><p>搜索来源、生成总结、保存报告</p></div><button class="main-action" onclick="startSearch()">${icon('i-search')}开始搜索</button></div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>搜索类型</label><select id="searchType"><option>政策</option><option>公文</option><option>媒体内容</option><option>行业动态</option><option>综合搜索</option></select></div>
+              <div class="field"><label>地域范围</label><select id="searchArea"><option>街道、县、市、省</option><option>本地县市</option><option>全国</option><option>相似地区</option></select></div>
+              <div class="field"><label>时间范围</label><select><option>最近 30 天</option><option>最近 7 天</option><option>最近 90 天</option><option>自定义</option></select></div>
+              <div class="field"><label>关键词</label><input id="searchKeys" value="文旅消费 夜游 非遗 亲子研学"></div>
+            </div>
+            <div id="searchResults" style="margin-top:16px">${searchContent()}</div>
+          </div>
+        </section>`;
+    }
+
+    function viewCopywriting() {
+      return `
+        <div class="grid two">
+          <section class="panel">
+            <div class="panel-head"><div class="head-ico">${icon('i-pen')}</div><div style="flex:1"><h2>文案生成</h2><p>活动方案、执行清单和渠道文案</p></div><button class="main-action" onclick="generateCopy()">${icon('i-send')}生成方案</button></div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="field"><label>活动名称</label><input id="copyName" value="溪南夜游手作季"></div>
+                <div class="field"><label>活动目标</label><select><option>周末引流</option><option>亲子招募</option><option>品牌曝光</option><option>招商转化</option></select></div>
+                <div class="field"><label>时间</label><input value="6 月周末 18:30-21:00"></div>
+                <div class="field"><label>预算</label><input value="3 万以内"></div>
+                <div class="field full"><label>活动内容</label><textarea>夜游导览、非遗手作体验、河埠轻食、市集打卡。</textarea></div>
+                <div class="field full"><label>目标渠道</label><div class="chips">${['公众号','小红书','抖音','朋友圈','海报','短视频口播'].map((x,i)=>`<button class="chip ${i<4?'on':''}" onclick="this.classList.toggle('on')">${x}</button>`).join('')}</div></div>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div class="head-ico">${icon('i-file')}</div><div style="flex:1"><h2>生成结果</h2><p>可复制、保存、继续追问</p></div><button class="ghost-action" onclick="saveCopyReport()">${icon('i-save')}保存报告</button></div>
+            <div class="panel-body" id="copyOutput">${copyContent()}</div>
+          </section>
+        </div>`;
+    }
+
+    function viewReports() {
+      const reports = projectReports();
+      const selected = reports.find(r => r.id === selectedReportId) || reports[0];
+      if (selected && selected.id !== selectedReportId) selectedReportId = selected.id;
+      return `
+        <div class="grid two">
+          <section class="panel">
+            <div class="panel-head"><div class="head-ico">${icon('i-folder')}</div><div style="flex:1"><h2>报告列表</h2><p>按项目沉淀所有生成结果</p></div></div>
+            <div class="panel-body">
+              <div class="chips" style="margin-bottom:12px"><span class="chip on">全部</span><span class="chip">政策</span><span class="chip">案例</span><span class="chip">活动</span><span class="chip">对话</span></div>
+              <div class="list">${reports.length ? reports.map(reportRow).join('') : emptyRow('还没有报告','完成一次生成后会出现在这里')}</div>
+            </div>
+          </section>
+          <section class="panel">
+            ${selected ? `
+              <div class="panel-head"><div class="head-ico">${icon('i-file')}</div><div style="flex:1"><h2>${esc(selected.title)}</h2><p>${esc(selected.type)} · ${esc(selected.time)}</p></div><button class="ghost-action" onclick="copyReport()">${icon('i-copy')}复制</button></div>
+              <div class="panel-body">
+                <div class="report-body" contenteditable="true" id="reportEditor">${esc(selected.content)}</div>
+                <div class="source-list"><b>来源</b><br>${selected.sources.map(esc).join('<br>')}</div>
+                <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="main-action" onclick="saveReportEdit()">${icon('i-save')}保存编辑</button><button class="ghost-action" onclick="askAboutReport()">继续追问</button><button class="ghost-action" onclick="deleteReport()">删除报告</button></div>
+              </div>` : `<div class="panel-body">${emptyRow('暂无报告','先去政策搜索、案例寻找或文案生成')}</div>`}
+          </section>
+        </div>`;
+    }
+
+    function bindPage() {
+      if (route === 'chat') {
+        setTimeout(() => {
+          const el = document.getElementById('messageList');
+          if (el) el.scrollTop = el.scrollHeight;
+        }, 0);
+      }
+    }
+
+    function messageHtml(m, idx) {
+      if (m.role === 'user') return `<div class="msg user"><div class="bubble">${esc(m.text)}</div></div>`;
+      return `<div class="msg ai"><div class="ai-mark"><img src="${logo}" alt=""></div><div class="bubble"><div class="eyebrow" style="margin-bottom:6px">CompoundEye</div>${esc(m.text)}<div class="reply-actions"><button class="ghost-action message-action" onclick="copyMessage(${idx})">${icon('i-copy')}复制</button><button class="ghost-action message-action" onclick="branchConversation(${idx})">${icon('i-panel')}Branch</button></div></div></div>`;
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const p = activeProject();
+      let conv = activeConversation();
+      if (!conv) { conv = createConversation(); }
+      conv.messages.push({ role: 'user', text });
+      if (conv.messages.length === 1) conv.title = text.slice(0, 18);
+      conv.updated = '刚刚';
+      input.value = '';
+      render();
+      busyStart('正在结合项目档案生成回复', () => {
+        conv.messages.push({
+          role: 'ai',
+          text: `已结合《${p.name}》的项目档案处理：建议把问题拆成“政策机会、客群验证、活动动作”三部分。下一步可以先形成一份可执行清单，也可以从这条回复创建分支继续探索。`
+        });
+        conv.updated = '刚刚';
+        render();
+      });
+    }
+
+    function createConversation() {
+      const conv = { id: `c${Date.now()}`, title: '新对话', updated: '刚刚', messages: [] };
+      projectConversations().unshift(conv);
+      state.activeConversationId = conv.id;
+      return conv;
+    }
+
+    function newConversation() {
+      createConversation();
+      historyOpen = false;
+      saveState();
+      render();
+      setTimeout(() => document.getElementById('chatInput')?.focus(), 0);
+    }
+
+    function openConversation(id) {
+      state.activeConversationId = id;
+      historyOpen = false;
+      saveState();
+      render();
+    }
+
+    function copyMessage(idx) {
+      const msg = conversationMessages()[idx];
+      if (!msg) return;
+      navigator.clipboard?.writeText(msg.text).catch(() => {});
+      toast('回复已复制');
+    }
+
+    function branchConversation(idx) {
+      const conv = activeConversation();
+      if (!conv) return;
+      const branch = {
+        id: `c${Date.now()}`,
+        title: `Branch · ${conv.title}`,
+        updated: '刚刚',
+        messages: conv.messages.slice(0, idx + 1).map(m => ({ ...m })),
+      };
+      projectConversations().unshift(branch);
+      state.activeConversationId = branch.id;
+      historyOpen = false;
+      toast('已创建分支对话');
+      render();
+    }
+
+    function reportRow(r) {
+      return `<button class="list-row" onclick="selectedReportId='${r.id}';go('reports')"><div>${icon('i-file')}</div><div style="flex:1"><strong>${esc(r.title)}</strong><span>${esc(r.type)} · ${esc(r.source)}</span></div><time>${esc(r.time)}</time></button>`;
+    }
+
+    function taskRow(t) {
+      return `<div class="list-row"><div>${icon('i-clock')}</div><div style="flex:1"><strong>${esc(t.title)}</strong><span>${esc(t.type)} · ${esc(t.rule)} · 下次 ${esc(t.next)}</span></div><span class="badge ${t.status==='运行中'?'ok':''}">${esc(t.status)}</span></div>`;
+    }
+
+    function emptyRow(title, body) {
+      return `<div class="list-row"><div>${icon('i-file')}</div><div><strong>${title}</strong><span>${body}</span></div></div>`;
+    }
+
+    function casesContent() {
+      if (busy === 'cases') return loadingBlock(['读取项目画像', '检索相似案例', '整理可借鉴动作']);
+      if (!state.cases.length) return emptyBlock('还没有案例结果', '点击“开始寻找”，原型会生成三张可操作的案例卡片。');
+      return `<div class="result-grid">${state.cases.map(c => `
+        <article class="result-card">
+          <span class="badge">${esc(c.platform)}</span>
+          <h3>${esc(c.title)}</h3>
+          <p>${esc(c.summary)}</p>
+          <div class="chips"><span class="chip">相似点：${esc(c.same)}</span></div>
+          <p style="margin-top:10px"><b>可借鉴动作：</b>${esc(c.action)}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost-action" onclick="toast('已收藏案例')">收藏</button><button class="ghost-action" onclick="useCaseForCopy('${esc(c.title)}')">生成仿写</button><button class="ghost-action" onclick="saveCasesReport()">保存报告</button></div>
+        </article>`).join('')}</div>`;
+    }
+
+    function searchContent() {
+      if (busy === 'search') return loadingBlock(['提交搜索条件', '读取公开来源', '生成适配分析']);
+      if (!state.searchResults.length) return emptyBlock('等待搜索', '系统会先展示来源，再生成政策适配报告。');
+      return `
+        <div class="grid two">
+          <div class="list">${state.searchResults.map(s => `<div class="list-row"><div>${icon('i-file')}</div><div><strong>${esc(s.title)}</strong><span>${esc(s.source)} · ${esc(s.date)} · 适配 ${s.score}</span><span>${esc(s.why)}</span></div></div>`).join('')}</div>
+          <div class="card">
+            <span class="eyebrow">AI Summary</span>
+            <h2 style="margin:8px 0">政策适配简报</h2>
+            <p class="muted">当前项目适合将夜游、非遗、亲子研学包装成文旅消费促进活动。建议优先准备项目介绍、活动预算、历史传播素材。</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="main-action" onclick="saveSearchReport()">${icon('i-save')}保存报告</button><button class="ghost-action" onclick="toast('已进入追问模式')">继续追问</button></div>
+          </div>
+        </div>`;
+    }
+
+    function copyContent() {
+      if (busy === 'copy') return loadingBlock(['读取活动条件', '生成活动方案', '拆分渠道文案']);
+      if (!state.copyResult) return emptyBlock('还没有生成结果', '填写左侧表单后点击“生成方案”。');
+      const tabs = Object.keys(state.copyResult);
+      return `
+        <div class="tabs">${tabs.map(t => `<button class="tab ${copyTab===t?'on':''}" onclick="copyTab='${t}';render()">${t}</button>`).join('')}</div>
+        <div class="report-body" style="margin-top:14px;min-height:260px">${esc(state.copyResult[copyTab] || '')}</div>
+        <div class="composer" style="margin:14px 0 0"><textarea id="copyAsk" placeholder="继续追问，例如：改得更年轻一点，预算压到 3 万以内"></textarea><div class="composer-tools"><span class="muted">带着当前方案继续改写</span><button class="main-action" onclick="reviseCopy()">追问</button></div></div>
+      `;
+    }
+
+    function emptyBlock(title, body) {
+      return `<div class="card" style="background:var(--surface);text-align:center;padding:38px"><h2 style="font-family:var(--brand);font-size:28px;margin:0 0 8px">${title}</h2><p class="muted">${body}</p></div>`;
+    }
+
+    function loadingBlock(steps) {
+      return `<div class="card"><span class="eyebrow">AI Workflow</span><h2 style="margin:8px 0 14px">任务进行中</h2><div class="timeline">${steps.map((s,i) => `<div class="step ${i===1?'on':''}"><span class="dot"></span>${s}</div>`).join('')}</div></div>`;
+    }
+
+    function startCases() {
+      busy = 'cases';
+      render();
+      busyStart('正在寻找案例', () => {
+        busy = null;
+        state.cases = [
+          { platform: '小红书', title: '古镇夜游亲子手作路线', summary: '用“晚饭后 3 小时轻体验”包装夜游、手作和拍照点，收藏率较高。', same: '夜游 + 手作', action: '把体验拆成 3 个打卡节点，设置预约套餐。' },
+          { platform: '抖音', title: '老街灯影挑战短视频', summary: '以灯光动线和老街人物出镜形成短视频挑战，适合周末传播。', same: '古街场景', action: '设计 15 秒口播模板和统一拍摄点。' },
+          { platform: '公众号', title: '非遗工坊周末开放日', summary: '用限量名额、亲子体验和老师傅故事做内容包装。', same: '非遗资源', action: '把手作坊包装为周末开放日活动。' }
+        ];
+        render();
+      });
+    }
+
+    function startSearch() {
+      busy = 'search';
+      render();
+      busyStart('正在搜索政策来源', () => {
+        busy = null;
+        state.searchResults = [
+          { title: '文旅消费促进活动项目征集通知', source: '市文化广电旅游局', date: '2026-05-28', score: '86%', why: '适配夜游消费、非遗体验和周末活动。' },
+          { title: '非遗体验场景建设支持方向', source: '省文旅厅公开资料', date: '2026-05-20', score: '78%', why: '适合包装手作工坊和体验活动。' },
+          { title: '县域周末经济示范项目申报', source: '商务部门项目库', date: '2026-05-12', score: '72%', why: '可作为后续商业活动储备。' }
+        ];
+        render();
+      });
+    }
+
+    function generateCopy() {
+      const name = document.getElementById('copyName')?.value || '活动方案';
+      busy = 'copy';
+      render();
+      busyStart('正在生成活动方案', () => {
+        busy = null;
+        state.copyResult = {
+          '方案': `${name}\n\n定位：面向周末亲子和年轻游客的 3 小时夜游体验。\n\n核心亮点：灯影导览、非遗手作、河埠轻食、市集打卡。\n\n建议采用预约制，每场控制 40 人以内，保证体验和出片质量。`,
+          '执行清单': '1. 确认夜游动线和安全员。\n2. 联络 3 个手作摊位。\n3. 准备签到物料、地图和灯光指引。\n4. 设置短视频拍摄点。\n5. 活动后收集预约转化和用户反馈。',
+          '预算': '建议预算控制在 28,000 元内：物料 8,000，手作老师 6,000，灯光氛围 5,000，传播投放 6,000，机动 3,000。',
+          '渠道文案': '小红书标题：湖州周末夜游新玩法，带孩子在老街做一次非遗手作。\n\n短视频口播：晚风、灯影、老街和手作，三个小时把古镇的夜晚重新走一遍。'
+        };
+        copyTab = '方案';
+        render();
+      });
+    }
+
+    function reviseCopy() {
+      const ask = document.getElementById('copyAsk')?.value.trim();
+      if (!ask || !state.copyResult) return;
+      state.copyResult[copyTab] += `\n\n追问修改：${ask}\n已将语气调整为更适合年轻客群，并保留项目本身的在地感。`;
+      toast('已追加修改');
+      render();
+    }
+
+    function saveCopyReport() {
+      if (!state.copyResult) return toast('请先生成方案');
+      addReport('活动方案', document.getElementById('copyName')?.value || '活动方案', Object.values(state.copyResult).join('\n\n'), ['文案生成', '项目档案']);
+      toast('已保存到报告记录');
+    }
+
+    function saveSearchReport() {
+      addReport('政策搜索报告', '政策适配简报', '关键发现：当前项目适合围绕夜游消费、非遗体验、亲子研学进行政策包装。\n\n建议行动：准备项目介绍、预算表、活动照片和传播计划，并联系本地文旅窗口确认申报材料。', state.searchResults.map(x => x.source));
+      toast('政策报告已保存');
+    }
+
+    function saveCasesReport() {
+      addReport('案例分析报告', '相似案例与可借鉴动作', state.cases.map(c => `${c.title}\n${c.summary}\n可借鉴：${c.action}`).join('\n\n'), state.cases.map(c => c.platform));
+      toast('案例报告已保存');
+    }
+
+    function addReport(type, title, content, sources) {
+      const r = { id: `r${Date.now()}`, projectId: activeProject().id, type, title, time: '刚刚', source: routeName(), content, sources: sources?.length ? sources : ['当前页面生成'] };
+      state.reports.unshift(r);
+      selectedReportId = r.id;
+      saveState();
+    }
+
+    function routeName() {
+      return (routes.find(r => r[0] === route) || routes[0])[1];
+    }
+
+    function copyReport() {
+      const r = state.reports.find(x => x.id === selectedReportId) || projectReports()[0];
+      if (!r) return;
+      navigator.clipboard?.writeText(r.content).catch(() => {});
+      toast('报告内容已复制');
+    }
+
+    function saveReportEdit() {
+      const r = state.reports.find(x => x.id === selectedReportId);
+      if (r) r.content = document.getElementById('reportEditor')?.innerText || r.content;
+      toast('报告编辑已保存');
+      saveState();
+    }
+
+    function deleteReport() {
+      if (!selectedReportId) return;
+      state.reports = state.reports.filter(r => r.id !== selectedReportId);
+      selectedReportId = projectReports()[0]?.id || null;
+      toast('报告已删除');
+      render();
+    }
+
+    function askAboutReport() {
+      const r = state.reports.find(x => x.id === selectedReportId);
+      if (!r) return;
+      go('chat');
+      setTimeout(() => {
+        const input = document.getElementById('chatInput');
+        if (input) input.value = `基于报告《${r.title}》，帮我提炼下一步行动清单。`;
+      }, 0);
+    }
+
+    function parseTask() {
+      document.getElementById('taskTitle').value = '每日政策巡检';
+      document.getElementById('taskType').value = '政策搜索';
+      document.getElementById('taskRule').value = '每天 08:00';
+      document.getElementById('taskKeys').value = '文旅消费、夜游经济、非遗体验、亲子研学';
+      toast('已整理为结构化任务');
+    }
+
+    function saveTask() {
+      state.tasks.unshift({
+        id: `t${Date.now()}`,
+        projectId: activeProject().id,
+        title: document.getElementById('taskTitle').value,
+        type: document.getElementById('taskType').value,
+        rule: document.getElementById('taskRule').value,
+        status: '运行中',
+        next: '明天 08:00'
+      });
+      toast('任务已保存');
+      render();
+    }
+
+    function runTaskNow() {
+      addReport('定时推送报告', '手动执行 · 政策巡检简报', '本次手动执行找到 3 条可关注政策方向，建议优先确认文旅消费活动征集通知。', ['任务手动执行']);
+      toast('已手动执行并生成报告');
+      go('reports');
+    }
+
+    function calendarHtml() {
+      let out = '';
+      for (let i = 1; i <= 35; i++) {
+        const has = [3, 8, 14, 21, 28].includes(i);
+        out += `<button class="day ${has?'has':''} ${i===30?'on':''}" onclick="toast('${i} 日：${has ? '有任务或报告' : '暂无记录'}')"><b>${i}</b><br>${has ? '<span>报告</span>' : ''}</button>`;
+      }
+      return out;
+    }
+
+    function aiFillProfile() {
+      document.getElementById('profileGoals').value = '建议近期目标聚焦周末引流、亲子体验和夜间消费验证，先用小规模活动获得真实转化数据。';
+      document.getElementById('profileLimits').value = '预算、夜间噪音、居民动线、安全巡查、天气预案。';
+      toast('AI 建议已填入，可继续编辑');
+    }
+
+    function saveProfile() {
+      const p = activeProject();
+      p.name = document.getElementById('profileName').value;
+      p.type = document.getElementById('profileType').value;
+      p.location = document.getElementById('profileLocation').value;
+      p.stage = document.getElementById('profileStage').value;
+      p.owner = document.getElementById('profileOwner').value;
+      p.contact = document.getElementById('profileContact').value;
+      p.desc = document.getElementById('profileDesc').value;
+      p.resources = document.getElementById('profileResources').value;
+      p.goals = document.getElementById('profileGoals').value;
+      p.limits = document.getElementById('profileLimits').value;
+      p.updated = '刚刚';
+      toast('项目档案已保存');
+      render();
+    }
+
+    function useCaseForCopy(title) {
+      go('copywriting');
+      setTimeout(() => toast(`已带入参考案例：${title}`), 0);
+    }
+
+    function busyStart(text, done) {
+      toast(text);
+      setTimeout(done, 900);
+    }
+
+    function toast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 1500);
+    }
+
+    function openSidebar() { document.getElementById('sidebar').classList.add('open'); }
+    function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); }
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      if (window.innerWidth <= 980) { sb.classList.toggle('open'); return; }
+      sb.classList.toggle('collapsed');
+    }
+    function toggleHistory() {
+      historyOpen = !historyOpen;
+      render();
+    }
+
+    function openProjectModal() {
+      const body = document.getElementById('projectModalBody');
+      body.innerHTML = `<div class="list">${state.projects.map(p => `
+        <button class="list-row" onclick="switchProject('${p.id}')">
+          <div class="avatar">${esc(p.name.slice(0,1))}</div>
+          <div style="flex:1"><strong>${esc(p.name)}</strong><span>${esc(p.type)} · ${esc(p.location)} · 更新于 ${esc(p.updated)}</span></div>
+          ${p.id === state.activeProjectId ? '<span class="badge dark">当前</span>' : ''}
+        </button>`).join('')}</div>`;
+      document.getElementById('projectModal').classList.add('show');
+    }
+
+    function closeProjectModal() { document.getElementById('projectModal').classList.remove('show'); }
+    function switchProject(id) {
+      state.activeProjectId = id;
+      closeProjectModal();
+      toast('已切换项目');
+      render();
+    }
+
+    function openNewProject() {
+      document.getElementById('newProjectModal').classList.add('show');
+    }
+    function closeNewProject() {
+      document.getElementById('newProjectModal').classList.remove('show');
+    }
+    function createProject() {
+      const p = {
+        id: `p${Date.now()}`,
+        name: document.getElementById('newName').value,
+        type: document.getElementById('newType').value,
+        location: document.getElementById('newLocation').value,
+        stage: '想法期',
+        owner: '',
+        contact: '',
+        desc: document.getElementById('newDesc').value,
+        resources: '',
+        goals: '',
+        limits: '',
+        updated: '刚刚'
+      };
+      state.projects.unshift(p);
+      state.activeProjectId = p.id;
+      state.conversations[p.id] = [];
+      state.activeConversationId = null;
+      closeNewProject();
+      go('profile');
+      toast('项目已创建，请补全档案');
+    }
+
+    render();
+  </script>
+</body>
+</html>

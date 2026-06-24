@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<!--
+  本页面是 CompoundEye 启动指南，面向初学者说明本地开发环境与运行流程。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CompoundEye 启动指南 · 10 分钟从零跑起</title>
+  <style>
+    /* =========================================================
+       设计系统 · 温暖友好教学风
+       色板：暖米底 + 森林绿主色 + 琥珀辅色 + 纸感卡片
+       字体：系统 UI / 略大基线 (16px) / 行高 1.75
+       ========================================================= */
+    :root {
+      --bg: #fdfaf3;                /* 暖米底 */
+      --paper: #ffffff;             /* 纸卡 */
+      --paper-warm: #fbf7ef;        /* 米色卡（次级） */
+      --ink: #2d2a26;               /* 主文字（暖黑） */
+      --ink-soft: #5b554d;          /* 次要文字 */
+      --ink-mute: #8a8278;          /* 弱化文字 */
+      --line: #ede4d3;              /* 暖边线 */
+      --line-soft: #f5ecda;
+      --primary: #0d9488;           /* 森林绿（主色） */
+      --primary-soft: #ccfbf1;
+      --primary-ink: #115e59;
+      --amber: #ea580c;             /* 琥珀橙（警示 / 强调） */
+      --amber-soft: #ffedd5;
+      --amber-ink: #9a3412;
+      --leaf: #15803d;              /* 叶绿（成功 / 自检） */
+      --leaf-soft: #dcfce7;
+      --leaf-ink: #14532d;
+      --sky: #0369a1;               /* 天蓝（提示 / 链接） */
+      --sky-soft: #e0f2fe;
+      --code-bg: #1c1917;           /* 代码深底（暖灰黑） */
+      --code-fg: #f5f5f4;
+      --code-mute: #a8a29e;
+      --code-cmt: #78716c;
+      --code-str: #fbbf24;
+      --code-kw: #67e8f9;
+      --shadow-sm: 0 1px 2px rgba(45,42,38,.04), 0 1px 1px rgba(45,42,38,.03);
+      --shadow-md: 0 4px 14px rgba(45,42,38,.06), 0 2px 4px rgba(45,42,38,.04);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-lg: 18px;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+      --mono: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(13,148,136,.04), transparent 60%),
+        radial-gradient(900px 500px at -10% 30%, rgba(234,88,12,.03), transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+    a { color: var(--sky); text-decoration: none; border-bottom: 1px dashed transparent; transition: border-color .15s; }
+    a:hover { border-bottom-color: var(--sky); }
+
+    /* ===== 三栏布局 ===== */
+    .layout {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 280px;
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative; z-index: 1;
+    }
+
+    nav.sidenav {
+      position: sticky; top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 28px 0 32px;
+      background: linear-gradient(180deg, #fbf7ef 0%, #f7efe0 100%);
+      border-right: 1px solid var(--line);
+    }
+    nav.sidenav::-webkit-scrollbar { width: 6px; }
+    nav.sidenav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+    .brand {
+      padding: 0 24px 20px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      color: var(--ink);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand .dot {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), #14b8a6);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand span { color: var(--primary); }
+
+    .nav-tag {
+      margin: 0 24px 16px;
+      padding: 6px 10px;
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .nav-section { padding: 14px 24px 4px; }
+    .nav-section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--ink-mute);
+      font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .nav-section-label::before {
+      content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--primary);
+    }
+    nav.sidenav ul { list-style: none; padding: 4px 0 8px; }
+    nav.sidenav ul li a {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 24px 7px 28px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      border-left: 3px solid transparent;
+      border-bottom: none;
+      transition: all .15s;
+    }
+    nav.sidenav ul li a:hover {
+      color: var(--primary-ink);
+      background: rgba(13,148,136,.06);
+      border-left-color: var(--primary);
+    }
+    nav.sidenav ul li a.active {
+      color: var(--primary-ink);
+      background: rgba(13,148,136,.1);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    .nav-foot {
+      padding: 24px;
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-mute);
+      line-height: 1.6;
+    }
+
+    main {
+      padding: 56px 56px 96px;
+      max-width: 100%;
+      min-width: 0;
+    }
+    article { max-width: 720px; margin: 0 auto; }
+
+    aside.margin-rail {
+      padding: 56px 32px 96px 0;
+    }
+    aside.margin-rail .rail-inner {
+      position: sticky; top: 24px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    aside.margin-rail .rail-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--ink-mute);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    aside.margin-rail .rail-title::before { content: "💡"; }
+    .rail-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .rail-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .rail-card strong { display: block; color: var(--ink); margin-bottom: 4px; font-size: 13px; }
+    .rail-card .tag {
+      display: inline-block;
+      padding: 1px 8px;
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    /* ===== 排版 ===== */
+    .hero {
+      background: linear-gradient(135deg, var(--paper) 0%, var(--paper-warm) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-md);
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ""; position: absolute; right: -40px; top: -40px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, var(--primary-soft), transparent 70%);
+      opacity: .6;
+    }
+    .hero .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--primary-ink);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+      letter-spacing: -.01em;
+      margin-bottom: 10px;
+    }
+    h1 em { font-style: normal; color: var(--primary-ink); }
+    .subtitle {
+      color: var(--ink-soft);
+      font-size: 16px;
+      margin-bottom: 18px;
+      max-width: 560px;
+    }
+    h2 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 56px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--line);
+      letter-spacing: -.005em;
+      display: flex; align-items: center; gap: 10px;
+    }
+    h2 .num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      font-size: 14px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 28px 0 10px;
+    }
+    p { margin-bottom: 14px; color: var(--ink-soft); }
+    p strong, li strong { color: var(--ink); font-weight: 600; }
+    ul, ol { padding-left: 24px; margin-bottom: 14px; color: var(--ink-soft); }
+    li { margin-bottom: 6px; }
+
+    /* ===== 代码块 ===== */
+    code {
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: .88em;
+      font-weight: 500;
+    }
+    pre {
+      position: relative;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      margin: 14px 0 22px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      box-shadow: var(--shadow-sm);
+    }
+    pre code { background: none; color: inherit; padding: 0; font-size: inherit; font-weight: 400; }
+    pre .cmt { color: var(--code-cmt); font-style: italic; }
+    pre .str { color: var(--code-str); }
+    pre .kw  { color: var(--code-kw); }
+    pre .ok  { color: #86efac; }
+
+    .copy-btn {
+      position: absolute; top: 8px; right: 8px;
+      padding: 4px 10px;
+      background: rgba(255,255,255,.08);
+      color: var(--code-fg);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: var(--sans);
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0; transition: opacity .15s, background .15s;
+    }
+    pre:hover .copy-btn, .code-tabs:hover .copy-btn { opacity: 1; }
+    .copy-btn:hover { background: rgba(255,255,255,.16); }
+    .copy-btn.ok { background: rgba(132,204,22,.2); border-color: rgba(132,204,22,.4); }
+
+    .code-tabs {
+      margin: 14px 0 22px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .code-tabs-header {
+      display: flex;
+      background: #292524;
+      padding: 0 8px;
+      border-bottom: 1px solid #44403c;
+    }
+    .code-tabs-header button {
+      background: none;
+      border: none;
+      color: var(--code-mute);
+      padding: 9px 14px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color .15s, border-color .15s;
+    }
+    .code-tabs-header button:hover { color: #e7e5e4; }
+    .code-tabs-header button.active {
+      color: #fbbf24;
+      border-bottom-color: #fbbf24;
+    }
+    .code-tabs-body { position: relative; }
+    .code-tabs-body pre {
+      display: none; margin: 0; border-radius: 0; box-shadow: none;
+    }
+    .code-tabs-body pre.active { display: block; }
+
+    /* ===== 文件树 / ASCII 图 ===== */
+    .tree, .ascii {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 18px 22px;
+      border-radius: var(--radius-sm);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.85;
+      margin: 14px 0 22px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+      white-space: pre;
+    }
+    .tree .dir, .ascii .a { color: #67e8f9; font-weight: 600; }
+    .tree .file, .ascii .b { color: #86efac; }
+    .tree .comment, .ascii .cmt { color: var(--code-cmt); font-style: italic; }
+    .ascii .c { color: #fbbf24; }
+    .ascii .h { color: #fda4af; font-weight: 600; }
+
+    /* ===== 卡片 / 标签 / 提示框 ===== */
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin: 14px 0;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .15s, transform .15s;
+    }
+    .card:hover { box-shadow: var(--shadow-md); }
+    .card h3 { margin-top: 0; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 14px 0 22px;
+    }
+    .card-grid .card { margin: 0; }
+    .card-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .icon-teal   { background: var(--primary-soft); }
+    .icon-amber  { background: var(--amber-soft); }
+    .icon-leaf   { background: var(--leaf-soft); }
+    .icon-sky    { background: var(--sky-soft); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 0 4px 4px 0;
+      border: 1px solid transparent;
+    }
+    .badge-teal   { background: var(--primary-soft); color: var(--primary-ink); border-color: #99f6e4; }
+    .badge-amber  { background: var(--amber-soft); color: var(--amber-ink); border-color: #fed7aa; }
+    .badge-leaf   { background: var(--leaf-soft); color: var(--leaf-ink); border-color: #bbf7d0; }
+    .badge-sky    { background: var(--sky-soft); color: #075985; border-color: #bae6fd; }
+    .badge-grey   { background: #f5f5f4; color: #57534e; border-color: #e7e5e4; }
+
+    .callout {
+      border-left: 4px solid var(--primary);
+      background: linear-gradient(90deg, var(--primary-soft) 0%, rgba(204,251,241,.3) 100%);
+      padding: 14px 18px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 16px 0;
+      color: var(--primary-ink);
+    }
+    .callout strong { display: block; margin-bottom: 4px; color: var(--primary-ink); font-weight: 700; }
+    .callout.tip   { border-left-color: var(--leaf); background: linear-gradient(90deg, var(--leaf-soft) 0%, rgba(220,252,231,.3) 100%); color: var(--leaf-ink); }
+    .callout.tip strong { color: var(--leaf-ink); }
+    .callout.warn  { border-left-color: var(--amber); background: linear-gradient(90deg, var(--amber-soft) 0%, rgba(255,237,213,.3) 100%); color: var(--amber-ink); }
+    .callout.warn strong { color: var(--amber-ink); }
+    .callout.danger { border-left-color: #dc2626; background: linear-gradient(90deg, #fee2e2 0%, rgba(254,226,226,.3) 100%); color: #991b1b; }
+    .callout.danger strong { color: #991b1b; }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* ===== 术语小卡片 ===== */
+    details.term { display: inline; }
+    details.term summary {
+      display: inline;
+      cursor: help;
+      color: var(--primary-ink);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-weight: 600;
+      border-bottom: 1px dotted var(--primary);
+      list-style: none;
+      font-size: .96em;
+    }
+    details.term summary::-webkit-details-marker { display: none; }
+    details.term summary::after { content: " ⓘ"; font-size: .85em; opacity: .6; }
+    details.term[open] summary::after { content: " ▾"; }
+    details.term[open] {
+      display: block;
+      background: var(--paper-warm);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin: 10px 0;
+    }
+    details.term[open] summary {
+      background: transparent;
+      padding: 0;
+      border: none;
+      color: var(--primary-ink);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    details.term .term-body {
+      display: block;
+      font-size: 14px;
+      color: var(--ink-soft);
+      line-height: 1.65;
+      padding-top: 4px;
+    }
+    details.term .term-body code { font-size: .85em; }
+
+    /* ===== 步骤 ===== */
+    .steps { counter-reset: step; list-style: none; padding: 0; margin: 18px 0; }
+    .steps > li {
+      counter-increment: step;
+      padding: 16px 0 16px 52px;
+      position: relative;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .steps > li:last-child { border-bottom: none; }
+    .steps > li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0; top: 16px;
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--primary), #14b8a6);
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+    .steps > li > strong:first-child {
+      display: block;
+      font-size: 15.5px;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    /* ===== 自检清单 ===== */
+    .checklist {
+      background: var(--leaf-soft);
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin: 22px 0 8px;
+    }
+    .checklist-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--leaf-ink);
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .checklist-title::before { content: "✅"; }
+    .checklist ul { list-style: none; padding: 0; margin: 0; }
+    .checklist li {
+      padding-left: 26px;
+      position: relative;
+      color: var(--leaf-ink);
+      font-size: 14.5px;
+      margin-bottom: 6px;
+    }
+    .checklist li::before {
+      content: "□";
+      position: absolute;
+      left: 4px; top: -2px;
+      font-size: 18px;
+      color: var(--leaf);
+      font-weight: 700;
+    }
+
+    /* ===== 表格 ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin: 14px 0 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 14px;
+      vertical-align: top;
+    }
+    th {
+      background: var(--paper-warm);
+      color: var(--ink);
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    section { margin-bottom: 48px; scroll-margin-top: 24px; }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 1200px) {
+      .layout { grid-template-columns: 240px minmax(0, 1fr); }
+      aside.margin-rail { display: none; }
+      .inline-note {
+        display: block !important;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--amber);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+        margin: 14px 0;
+        font-size: 14px;
+        color: var(--ink-soft);
+        box-shadow: var(--shadow-sm);
+      }
+      .inline-note strong { color: var(--ink); display: block; margin-bottom: 4px; }
+      .inline-note .tag {
+        display: inline-block;
+        padding: 1px 8px;
+        background: var(--amber-soft);
+        color: var(--amber-ink);
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        margin-right: 6px;
+      }
+    }
+    @media (min-width: 1201px) {
+      .inline-note { display: none; }
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      nav.sidenav {
+        position: static;
+        height: auto;
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      main { padding: 32px 20px 56px; }
+      h1 { font-size: 26px; }
+      h2 { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+<!-- 左侧导航 -->
+<nav class="sidenav">
+  <div class="brand">
+    <span class="dot">👁</span>
+    <span>Compound</span>Eye
+  </div>
+  <span class="nav-tag">启动指南 · 2026-05</span>
+
+  <div class="nav-section">
+    <div class="nav-section-label">准备</div>
+    <ul>
+      <li><a href="#prereq">🧰 前置环境</a></li>
+      <li><a href="#layout">📁 项目结构</a></li>
+      <li><a href="#arch">🧭 运行架构</a></li>
+    </ul>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">启动</div>
+    <ul>
+      <li><a href="#run-backend">🐍 启动后端</a></li>
+      <li><a href="#run-frontend">🌐 启动前端</a></li>
+      <li><a href="#smoke">🧪 登录测试</a></li>
+    </ul>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">运维</div>
+    <ul>
+      <li><a href="#troubleshoot">🩹 常见问题</a></li>
+      <li><a href="#restart">🔄 重启 / 重置</a></li>
+      <li><a href="#next">➡️ 下一步</a></li>
+    </ul>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">相关</div>
+    <ul>
+      <li><a href="index.html">📘 开发文档首页</a></li>
+      <li><a href="frontend-backend-separation-plan.html">🔀 前后端分离方案</a></li>
+      <li><a href="agent-build-plan.html">🤖 Agent 构建方案</a></li>
+    </ul>
+  </div>
+
+  <nav class="nav-foot">
+    👋 第一次跑？按顺序读「准备 → 启动 → 测试」<br>大约 10 分钟能跑通。
+  </nav>
+</nav>
+
+<!-- 主内容 -->
+<main>
+<article>
+
+<section id="hero">
+  <div class="hero">
+    <span class="eyebrow">CompoundEye · 启动指南</span>
+    <h1><em>10 分钟</em> 从零跑起前端 + 后端</h1>
+    <p class="subtitle">本指南假设你刚 <code>git clone</code> 完仓库。把前置环境装好、把两个服务跑起来、登录发一条消息验证 DeepSeek 通联——三步搞定。</p>
+    <div>
+      <span class="badge badge-sky">Python 3.11+</span>
+      <span class="badge badge-teal">Node 18+</span>
+      <span class="badge badge-amber">DeepSeek Key</span>
+      <span class="badge badge-leaf">SQLite</span>
+      <span class="badge badge-sky">FastAPI</span>
+      <span class="badge badge-teal">Expo</span>
+    </div>
+  </div>
+</section>
+
+<section id="prereq">
+  <h2><span class="num">1</span> 前置环境</h2>
+  <p>启动前你的电脑需要装好下面三样东西。任何一项缺失，后面的命令都会报错。</p>
+
+  <table>
+    <thead><tr><th>工具</th><th>用途</th><th>检查命令</th><th>下载</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Python 3.11+</strong></td>
+        <td>跑后端（<details class="term"><summary>FastAPI</summary><span class="term-body"><strong>FastAPI</strong> 是 Python 的现代 Web 框架，靠类型注解自动生成 API 文档。比 Flask 现代，比 Django 轻。CompoundEye 后端就是用它写的。</span></details> + <details class="term"><summary>LangGraph</summary><span class="term-body"><strong>LangGraph</strong> 把 AI Agent 工作流画成一张图：节点是步骤，边是流向。比单纯调模型更适合多步骤推理。当前只有一个 <code>chat_node</code>，但未来要加搜索 / 工具调用就在这张图上加节点。</span></details>）</td>
+        <td><code>python --version</code></td>
+        <td><a href="https://www.python.org/downloads/" target="_blank">python.org</a></td>
+      </tr>
+      <tr>
+        <td><strong>Node.js 18+</strong></td>
+        <td>跑前端（Expo）</td>
+        <td><code>node --version</code> 和 <code>npm --version</code></td>
+        <td><a href="https://nodejs.org/" target="_blank">nodejs.org</a></td>
+      </tr>
+      <tr>
+        <td><strong>DeepSeek API Key</strong></td>
+        <td>后端调模型用，前端不接触</td>
+        <td>—</td>
+        <td><a href="https://platform.deepseek.com/" target="_blank">platform.deepseek.com</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout tip">
+    <strong>💡 关于 API Key</strong>
+    <p>去 DeepSeek 官网注册账号，在「API keys」页面新建一个，形如 <code>sk-xxxxxxxx</code>。这个 Key 现在只在后端 <code>.env</code> 里保存，永远不会出现在前端打包产物里。</p>
+  </div>
+
+  <aside class="inline-note">
+    <span class="tag">为什么不用 conda</span>
+    <strong>用标准库 venv 就够了。</strong>本项目依赖都是纯 Python 包（FastAPI、LangGraph、SQLAlchemy 等），没有 numpy / 编译扩展，所以官方的 <code>python -m venv</code> 完全胜任，少装一个 Anaconda。
+  </aside>
+
+  <div class="checklist">
+    <div class="checklist-title">完成本节你应该已经</div>
+    <ul>
+      <li>能在终端跑出 <code>python --version</code> 显示 3.11 或更高</li>
+      <li>能在终端跑出 <code>node --version</code> 显示 18 或更高</li>
+      <li>在 DeepSeek 控制台拿到了一个以 <code>sk-</code> 开头的 Key</li>
+    </ul>
+  </div>
+</section>
+
+<section id="layout">
+  <h2><span class="num">2</span> 项目结构</h2>
+  <p>仓库根目录长这样。记住 <code>server/</code> 和 <code>CompoundEye/</code> 是<strong>两个独立的服务</strong>，要分别启动、分别配 <code>.env</code>。</p>
+
+  <div class="tree">CE/  <span class="comment"># 仓库根目录</span>
+├── <span class="dir">server/</span>          <span class="comment"># 🐍 后端 (Python + FastAPI + LangGraph)</span>
+├── <span class="dir">CompoundEye/</span>     <span class="comment"># 🌐 前端 (Expo + React Native + TypeScript)</span>
+├── <span class="dir">docs/</span>            <span class="comment"># 你正在看的这份文档</span>
+├── PRD.md
+└── CLAUDE.md         <span class="comment"># 给 AI 编程助手的指引</span></div>
+
+  <div class="callout">
+    <strong>🧭 一句话定位</strong>
+    <p>遇到密钥 / 模型相关的问题，看 <code>server/</code>；遇到界面 / 路由相关的问题，看 <code>CompoundEye/</code>。两边互不串扰。</p>
+  </div>
+</section>
+
+<section id="arch">
+  <h2><span class="num">3</span> 运行架构</h2>
+  <p>启动后两个服务通过 HTTP / <details class="term"><summary>SSE</summary><span class="term-body"><strong>SSE (Server-Sent Events)</strong> 是「服务器单向推送」的 HTTP 协议，比 WebSocket 简单。流式聊天靠它把每个 token 实时推给前端。响应类型是 <code>text/event-stream</code>，每条事件以两个换行结尾。</span></details> 通信。前端只跟后端说话，<strong>从来不直接调 DeepSeek</strong>——这是这个项目最重要的安全设计。</p>
+
+  <div class="ascii"><span class="h">┌────────────────────────┐           ┌────────────────────────┐           ┌────────────────────┐</span>
+<span class="h">│</span>  浏览器 / 手机          <span class="h">│</span> HTTP+SSE  <span class="h">│</span>  后端 (FastAPI)        <span class="h">│</span>  HTTPS    <span class="h">│</span> DeepSeek API       <span class="h">│</span>
+<span class="h">│</span>  <span class="b">CompoundEye/</span>          <span class="h">│</span> &lt;───────&gt; <span class="h">│</span>  <span class="b">server/</span>                <span class="h">│</span> &lt;──────&gt; <span class="h">│</span>                    <span class="h">│</span>
+<span class="h">│</span>  <span class="c">localhost:8081</span>        <span class="h">│</span>           <span class="h">│</span>  <span class="c">localhost:8000</span>        <span class="h">│</span>           <span class="h">│</span>                    <span class="h">│</span>
+<span class="h">└────────────────────────┘           └──────────┬─────────────┘           └────────────────────┘</span>
+                                                <span class="a">│</span>
+                                                <span class="a">▼</span>
+                                       <span class="h">┌────────────────┐</span>
+                                       <span class="h">│</span>  <details class="term"><summary>SQLite</summary><span class="term-body"><strong>SQLite</strong> 是一个轻量级、无需服务器的嵌入式数据库——一个 <code>.db</code> 文件就是整个数据库。开发期用它零配置，生产环境换 Postgres 只改 <code>DATABASE_URL</code> 即可。</span></details>         <span class="h">│</span>
+                                       <span class="h">│</span>  <span class="b">server/dev.db</span>  <span class="h">│</span>
+                                       <span class="h">└────────────────┘</span></div>
+
+  <ul>
+    <li>后端在 <code>localhost:8000</code> 监听</li>
+    <li>前端在 <code>localhost:8081</code> 监听（Expo Web 默认<details class="term"><summary>端口</summary><span class="term-body"><strong>端口</strong>是同一台机器上区分不同服务的编号（0–65535）。一个端口同一时间只能被一个程序占用，所以才会有「端口冲突」的报错。常用：80=HTTP，443=HTTPS，3306=MySQL。</span></details>）</li>
+    <li>用户、会话、消息都存到 <code>server/dev.db</code> 这个 SQLite 文件</li>
+    <li>DeepSeek 的 Key 只在后端 <code>.env</code> 里，前端打包产物里没有它</li>
+  </ul>
+
+  <h3>SSE 事件流时序</h3>
+  <p>每次你发一条消息，后端会按顺序往这条 SSE 通道推下面几种事件，前端逐个消费：</p>
+
+  <div class="ascii">前端                                            后端
+ │                                              │
+ │  POST /api/conversations/:id/messages/stream │
+ │ ───────────────────────────────────────────▶ │
+ │                                              │
+ │                            <span class="c">1️⃣ conversation.updated</span> （仅当标题被改名）
+ │ ◀────────────────────────────────────────── │
+ │                            <span class="c">2️⃣ message.created</span>      （用户 + 助手两条已存盘）
+ │ ◀────────────────────────────────────────── │
+ │                            <span class="c">3️⃣ token</span> "你"
+ │ ◀────────────────────────────────────────── │
+ │                            <span class="c">3️⃣ token</span> "好"
+ │ ◀────────────────────────────────────────── │
+ │                            <span class="c">…</span>      （DeepSeek 一直流式吐字）
+ │ ◀────────────────────────────────────────── │
+ │                            <span class="c">4️⃣ done</span>               （最终助手消息，status=complete）
+ │ ◀────────────────────────────────────────── │</div>
+
+  <div class="checklist">
+    <div class="checklist-title">完成本节你应该已经</div>
+    <ul>
+      <li>能说出前后端各自跑在哪个端口</li>
+      <li>知道用户数据存在哪个文件里</li>
+      <li>理解 DeepSeek Key 为什么不会出现在前端 bundle</li>
+    </ul>
+  </div>
+</section>
+
+<section id="run-backend">
+  <h2><span class="num">4</span> 启动后端</h2>
+  <p>打开<strong>第一个终端窗口</strong>，按顺序执行下面 5 步。这个终端启动后要一直留着——关掉就等于关后端。</p>
+
+  <ol class="steps">
+    <li>
+      <strong>进入 server 目录</strong>
+<pre><code>cd server</code></pre>
+    </li>
+
+    <li>
+      <strong>创建并激活 Python 虚拟环境</strong>
+      <p><details class="term"><summary>venv</summary><span class="term-body"><strong>venv</strong> 是 Python 自带的虚拟环境工具。它在项目目录下建一个 <code>.venv/</code> 文件夹，把依赖装到这里，而不是装到系统全局 Python，从而避免不同项目之间的版本冲突。</span></details>是给本项目单独装一份依赖，不污染你电脑的全局 Python。Win 和 Unix 系统激活脚本路径不同：</p>
+      <div class="code-tabs">
+        <div class="code-tabs-header">
+          <button class="active" data-os="win">Windows</button>
+          <button data-os="mac">macOS</button>
+          <button data-os="linux">Linux</button>
+        </div>
+        <div class="code-tabs-body">
+<pre class="active"><code><span class="cmt"># Windows (PowerShell 或 CMD)</span>
+python -m venv .venv
+.venv\Scripts\activate</code></pre>
+<pre><code><span class="cmt"># macOS</span>
+python3 -m venv .venv
+source .venv/bin/activate</code></pre>
+<pre><code><span class="cmt"># Linux</span>
+python3 -m venv .venv
+source .venv/bin/activate</code></pre>
+        </div>
+      </div>
+      <p>激活成功后，命令行前面会多出 <code>(.venv)</code> 这个标记。后续所有 <code>pip</code> 和 <code>python</code> 命令都会用这个隔离环境里的版本。</p>
+
+      <aside class="inline-note">
+        <span class="tag">虚拟环境</span>
+        <strong>为什么必须激活？</strong>不激活的话 <code>pip install</code> 会装到全局 Python，跟你的其他项目（甚至系统自带工具）打架。激活后所有 Python 命令都走 <code>.venv/</code> 里那一份。
+      </aside>
+    </li>
+
+    <li>
+      <strong>安装依赖</strong>
+<pre><code>pip install -r requirements.txt</code></pre>
+      <p>第一次会下载 FastAPI、LangGraph、SQLAlchemy 等几十个包，大约 1–3 分钟。</p>
+    </li>
+
+    <li>
+      <strong>配置 <code>.env</code></strong>
+      <p>把样板 <code>.env.example</code> 复制成 <code>.env</code>。Windows 用 <code>copy</code>，Unix 用 <code>cp</code>：</p>
+      <div class="code-tabs">
+        <div class="code-tabs-header">
+          <button class="active" data-os="win">Windows</button>
+          <button data-os="mac">macOS / Linux</button>
+        </div>
+        <div class="code-tabs-body">
+<pre class="active"><code><span class="cmt"># Windows</span>
+copy .env.example .env</code></pre>
+<pre><code><span class="cmt"># macOS / Linux</span>
+cp .env.example .env</code></pre>
+        </div>
+      </div>
+      <p>用任意编辑器打开 <code>server/.env</code>，把这一行的占位符替换成你的真 Key：</p>
+<pre><code>DEEPSEEK_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code></pre>
+
+      <div class="callout warn">
+        <strong>⚠️ 关于 SESSION_SECRET</strong>
+        <p><code>.env</code> 里还有一项 <code>SESSION_SECRET=change-me-to-a-random-string</code>。它用来签 <details class="term"><summary>JWT</summary><span class="term-body"><strong>JWT (JSON Web Token)</strong> 是一串签名过的字符串，里面记着「我是谁 / 几号到期」。服务器用 <code>SESSION_SECRET</code> 验签后就能识别用户，免去服务器端 session 存储。本项目 30 天到期，HS256 算法签名。</span></details>，泄露后任何人都能伪造登录态。开发期保留默认值可以，但<strong>上线前一定要改成一串 32 位以上的随机字符</strong>。</p>
+      </div>
+
+      <aside class="inline-note">
+        <span class="tag">SESSION_SECRET</span>
+        <strong>生成一串好的密钥</strong>：终端跑 <code>python -c "import secrets; print(secrets.token_urlsafe(48))"</code>，把输出粘到 <code>.env</code>。
+      </aside>
+    </li>
+
+    <li>
+      <strong>启动服务</strong>
+<pre><code>uvicorn compoundeye_server.main:app --reload --port 8000 --app-dir src</code></pre>
+      <p>看到类似下面的输出就是成功：</p>
+<pre><code><span class="ok">INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Application startup complete.</span></code></pre>
+      <p>打开浏览器访问 <a href="http://localhost:8000/health" target="_blank">http://localhost:8000/health</a>，如果看到 <code>{"status":"ok"}</code> 说明后端跑起来了。</p>
+
+      <div class="callout tip">
+        <strong>💡 --reload 是什么</strong>
+        <p><details class="term"><summary>uvicorn</summary><span class="term-body"><strong>uvicorn</strong> 是一个高性能的 ASGI（异步 Web 服务器接口）服务器，负责接收 HTTP 请求并交给 FastAPI 处理。<code>--reload</code> 让它监听代码改动、自动重启；开发时很方便，生产环境不加。</span></details> 的 <code>--reload</code> 参数让它监听代码改动、自动重启，开发时省去手动重启。生产环境不加。</p>
+      </div>
+    </li>
+  </ol>
+
+  <div class="checklist">
+    <div class="checklist-title">完成本节你应该已经</div>
+    <ul>
+      <li>能在终端看到 <code>(.venv)</code> 标记</li>
+      <li><code>http://localhost:8000/health</code> 返回 <code>{"status":"ok"}</code></li>
+      <li><code>server/.env</code> 里填好了真实 <code>DEEPSEEK_API_KEY</code></li>
+      <li>这个终端窗口一直开着，没有关</li>
+    </ul>
+  </div>
+</section>
+
+<section id="run-frontend">
+  <h2><span class="num">5</span> 启动前端</h2>
+  <p>留着后端那个终端不要关，<strong>另开一个新的终端窗口</strong>。</p>
+
+  <ol class="steps">
+    <li>
+      <strong>进入 CompoundEye 目录</strong>
+<pre><code>cd CompoundEye</code></pre>
+    </li>
+
+    <li>
+      <strong>安装依赖（仅首次）</strong>
+<pre><code>npm install</code></pre>
+      <p>如果之前装过就跳过。首次大约要下载几百 MB 的包，1–3 分钟。</p>
+    </li>
+
+    <li>
+      <strong>检查 <code>.env</code></strong>
+      <p>确认 <code>CompoundEye/.env</code> 里只有这一行：</p>
+<pre><code>EXPO_PUBLIC_API_BASE_URL=http://localhost:8000</code></pre>
+      <p>这是告诉前端去哪里找后端。如果文件不存在，从 <code>.env.example</code> 复制一份。</p>
+
+      <div class="callout warn">
+        <strong>⚠️ 旧的 DeepSeek 变量</strong>
+        <p>如果你 <code>.env</code> 里还残留 <code>EXPO_PUBLIC_DEEPSEEK_*</code> 开头的几行，可以删掉了——前后端分离之后前端不再需要它们。留着也不会报错，但是没用。</p>
+      </div>
+
+      <aside class="inline-note">
+        <span class="tag">EXPO_PUBLIC_ 前缀</span>
+        <strong>密钥永远不能加这个前缀。</strong>带 <code>EXPO_PUBLIC_</code> 的变量会被打进前端 bundle，浏览器里任何人都能看到。所以这里只能放 API 地址这种公开信息。
+      </aside>
+    </li>
+
+    <li>
+      <strong>启动 Web 端</strong>
+<pre><code>npm run web</code></pre>
+      <p>Expo 会在 <code>http://localhost:8081</code> 起一个开发服务器，并自动在浏览器打开。第一次编译要等十几秒。</p>
+      <p>看到 CompoundEye 的聊天界面就是成功了。</p>
+
+      <div class="callout tip">
+        <strong>📱 跑安卓 / iOS</strong>
+        <p>换成 <code>npm run android</code> 或 <code>npm run ios</code>。注意手机上 <code>localhost</code> 指的是手机自己，不是你的电脑——真机调试时要把 <code>EXPO_PUBLIC_API_BASE_URL</code> 改成你电脑的<details class="term"><summary>局域网 IP</summary><span class="term-body"><strong>局域网 IP</strong>是路由器给你电脑分配的内网地址，通常以 <code>192.168.</code> / <code>10.</code> / <code>172.16.</code> 开头。Windows 用 <code>ipconfig</code> 查，Mac/Linux 用 <code>ifconfig</code> 或 <code>ip a</code> 查。手机连同一 WiFi 时就能用这个地址访问你的电脑。</span></details>，比如 <code>http://192.168.1.10:8000</code>。</p>
+      </div>
+
+      <aside class="inline-note">
+        <span class="tag">WiFi 真机调试</span>
+        <strong>手机 ≠ 电脑。</strong>同一个 WiFi 也不等于同一台机器。手机的 <code>localhost</code> 指它自己。请改成电脑的内网 IP，并确认电脑防火墙没把 8000 端口拦掉。
+      </aside>
+    </li>
+  </ol>
+
+  <div class="checklist">
+    <div class="checklist-title">完成本节你应该已经</div>
+    <ul>
+      <li>新终端窗口在 <code>CompoundEye/</code> 目录下</li>
+      <li><code>npm run web</code> 已启动，浏览器自动打开了 <code>localhost:8081</code></li>
+      <li>看到 CompoundEye 的聊天界面</li>
+    </ul>
+  </div>
+</section>
+
+<section id="smoke">
+  <h2><span class="num">6</span> 登录并发一条消息</h2>
+  <p>这一步用来确认<strong>前端 → 后端 → DeepSeek</strong> 三者都能串起来。</p>
+
+  <ol class="steps">
+    <li>
+      <strong>点击右上角登录</strong>
+      <p>用预置的管理员账号：用户名 <code>root</code>，密码 <code>123</code>。这个账号是后端启动时自动种下去的，密码用 <details class="term"><summary>argon2id</summary><span class="term-body"><strong>argon2id</strong> 是当前公认最安全的密码哈希算法（2015 年密码哈希竞赛冠军）。比 bcrypt、PBKDF2 更抗 GPU 暴力破解。本项目用它给用户密码加哈希。</span></details> 哈希保存在数据库里。</p>
+      <div class="callout danger">
+        <strong>🚨 root/123 仅限开发</strong>
+        <p>这是为了让你「装完就能跑」的便利账号，密码极弱。<strong>上线前必删</strong>（或改成强密码）。任何对外暴露的服务保留 <code>root/123</code> 都等于把后台门钥匙挂在门口。</p>
+      </div>
+    </li>
+
+    <li>
+      <strong>点「新对话」，发一条消息</strong>
+      <p>比如「你好，介绍一下你自己」。</p>
+    </li>
+
+    <li>
+      <strong>验证流式输出</strong>
+      <p>正常情况下文字会一个字一个字地流式蹦出来，标题会被自动改成你消息的开头几个字（这一步发生在后端，前端只是消费 <code>conversation.updated</code> 事件）。</p>
+      <p>同时观察后端那个终端窗口，会看到类似下面的访问日志：</p>
+<pre><code><span class="ok">INFO:     127.0.0.1 - "POST /api/conversations/abc.../messages/stream HTTP/1.1" 200 OK</span></code></pre>
+    </li>
+
+    <li>
+      <strong>验证多端同步（可选）</strong>
+      <p>开一个隐身窗口，再用 <code>root</code> 登录一次，你刚才创建的对话<strong>应该也能看到</strong>——因为数据现在存在后端 SQLite 里，不再绑定单一浏览器。这是前后端分离的核心好处之一。</p>
+    </li>
+  </ol>
+
+  <div class="callout tip">
+    <strong>🎉 如果以上三步都通过</strong>
+    <p>恭喜，前后端分离已经完整工作了。前端代码里没有任何 DeepSeek 密钥，所有 AI 调用都从后端经 LangGraph 转出去。</p>
+  </div>
+
+  <div class="checklist">
+    <div class="checklist-title">完成本节你应该已经</div>
+    <ul>
+      <li>用 <code>root/123</code> 成功登录</li>
+      <li>发了一条消息并看到流式输出</li>
+      <li>后端终端打印出 <code>POST /api/conversations/.../messages/stream</code></li>
+      <li>对话标题被自动改成了消息开头</li>
+    </ul>
+  </div>
+</section>
+
+<section id="troubleshoot">
+  <h2><span class="num">7</span> 常见问题</h2>
+  <p>装机最容易踩到的几个坑，按现象 → 排查顺序整理。</p>
+
+  <h3>1. 后端报 <code>ModuleNotFoundError: No module named 'compoundeye_server'</code></h3>
+  <p>说明你忘了 <code>--app-dir src</code> 参数，或者没在 <code>server/</code> 目录下执行命令。完整命令必须是：</p>
+<pre><code>uvicorn compoundeye_server.main:app --reload --port 8000 --app-dir src</code></pre>
+
+  <h3>2. 前端聊天显示「网络连接失败。」</h3>
+  <p>说明前端连不上后端。按这个顺序排查：</p>
+  <ol>
+    <li>后端那个终端是不是还在跑——关掉了就再启一次</li>
+    <li>访问 <a href="http://localhost:8000/health" target="_blank">http://localhost:8000/health</a> 是否返回 OK</li>
+    <li><code>CompoundEye/.env</code> 里 <code>EXPO_PUBLIC_API_BASE_URL</code> 是否等于 <code>http://localhost:8000</code></li>
+    <li>改了 <code>.env</code> 后<strong>必须重启 <code>npm run web</code></strong>，Expo 不会热加载 env 变化</li>
+  </ol>
+
+  <h3>3. 发消息后报错或 AI 不回复</h3>
+  <p>大概率是 DeepSeek Key 没填或填错了。检查 <code>server/.env</code> 里 <code>DEEPSEEK_API_KEY</code> 是不是真 Key，改完后<strong>重启后端</strong>（<code>Ctrl + C</code> 然后再 <code>uvicorn ...</code>）。如果 Key 是新创建的，确认 DeepSeek 账号还有额度。</p>
+
+  <h3>4. 浏览器控制台报 <details class="term"><summary>CORS</summary><span class="term-body"><strong>CORS (Cross-Origin Resource Sharing)</strong> 是浏览器的安全机制：网页 A 域名下的 JS 默认不能去请求 B 域名的接口，除非 B 显式声明允许。本项目后端默认放行了 <code>localhost:8081/19006/3000</code>，其他源会被拦截。</span></details> 错误</h3>
+  <p>默认放行了 <code>localhost:8081</code>、<code>localhost:19006</code>、<code>localhost:3000</code> 三个源。如果你前端跑在别的端口，在 <code>server/.env</code> 里设 <code>ALLOW_ALL_CORS=1</code> 然后重启后端——仅限开发用，<strong>生产请显式列白名单</strong>。</p>
+
+  <h3>5. 端口被占用（8000 或 8081）</h3>
+  <p>用对应平台的命令查出占用端口的进程并杀掉：</p>
+  <div class="code-tabs">
+    <div class="code-tabs-header">
+      <button class="active" data-os="win">Windows</button>
+      <button data-os="mac">macOS / Linux</button>
+    </div>
+    <div class="code-tabs-body">
+<pre class="active"><code><span class="cmt"># Windows: 查找占用 8000 的进程并杀掉</span>
+netstat -ano | findstr :8000
+taskkill /PID &lt;进程号&gt; /F</code></pre>
+<pre><code><span class="cmt"># macOS / Linux</span>
+lsof -ti:8000 | xargs kill -9</code></pre>
+    </div>
+  </div>
+  <p>或者直接换端口启动，比如后端 <code>--port 8001</code>，记得同步改前端 <code>.env</code> 里的 <code>EXPO_PUBLIC_API_BASE_URL</code>。</p>
+
+  <h3>6. 数据库出问题想清空</h3>
+  <p>停掉后端，删掉 <code>server/dev.db</code> 文件即可，下次启动会自动重建表并重新种 <code>root</code> 账号。<strong>所有用户和会话都会清空，慎用。</strong>详细命令在 <a href="#restart">下一节「重启 / 重置」</a>。</p>
+
+  <div class="callout danger">
+    <strong>🚨 不要把 .env 提交到 Git</strong>
+    <p>两个 <code>.env</code> 都已经在 <code>.gitignore</code> 里。但 commit 之前还是建议 <code>git status</code> 扫一眼，确认 <code>.env</code> 不在待提交列表里。<code>DEEPSEEK_API_KEY</code> 一旦泄露到公开仓库，<strong>立刻去 DeepSeek 后台作废并重发新 Key</strong>。</p>
+  </div>
+</section>
+
+<section id="restart">
+  <h2><span class="num">8</span> 如何重启 / 重置</h2>
+
+  <h3>正常停止</h3>
+  <p>在两个终端窗口分别按 <code>Ctrl + C</code>。</p>
+
+  <h3>下次再启动</h3>
+  <p>不用重装，只需：</p>
+  <div class="code-tabs">
+    <div class="code-tabs-header">
+      <button class="active" data-os="win">Windows</button>
+      <button data-os="mac">macOS / Linux</button>
+    </div>
+    <div class="code-tabs-body">
+<pre class="active"><code><span class="cmt"># 终端 1 — 后端</span>
+cd server
+.venv\Scripts\activate
+uvicorn compoundeye_server.main:app --reload --port 8000 --app-dir src
+
+<span class="cmt"># 终端 2 — 前端</span>
+cd CompoundEye
+npm run web</code></pre>
+<pre><code><span class="cmt"># 终端 1 — 后端</span>
+cd server
+source .venv/bin/activate
+uvicorn compoundeye_server.main:app --reload --port 8000 --app-dir src
+
+<span class="cmt"># 终端 2 — 前端</span>
+cd CompoundEye
+npm run web</code></pre>
+    </div>
+  </div>
+
+  <h3>清空所有数据，从零开始</h3>
+  <p>停掉后端，然后删掉 SQLite 文件：</p>
+  <div class="code-tabs">
+    <div class="code-tabs-header">
+      <button class="active" data-os="win">Windows</button>
+      <button data-os="mac">macOS / Linux</button>
+    </div>
+    <div class="code-tabs-body">
+<pre class="active"><code><span class="cmt"># Windows</span>
+del server\dev.db</code></pre>
+<pre><code><span class="cmt"># macOS / Linux</span>
+rm server/dev.db</code></pre>
+    </div>
+  </div>
+  <p>再次启动后，<code>root</code>/<code>123</code> 会被重新种入，其他什么都没有。</p>
+
+  <div class="callout warn">
+    <strong>⚠️ 生产环境要换 <details class="term"><summary>Alembic</summary><span class="term-body"><strong>Alembic</strong> 是 SQLAlchemy 官方推荐的数据库迁移工具，记录每次表结构变化为一个版本脚本，可前进 / 回滚。当前项目开发期用 <code>Base.metadata.create_all()</code> 自动建表，<strong>上线前必须接入 Alembic</strong>，否则改字段会丢数据。</span></details></strong>
+    <p>当前是「删 .db 重建」的开发玩法。生产环境的表结构变更需要 Alembic 来管版本，<strong>不能</strong>靠删数据库重来。</p>
+  </div>
+
+  <h3>更新依赖之后</h3>
+  <p>如果 <code>requirements.txt</code> 或 <code>package.json</code> 有改动：</p>
+<pre><code>cd server &amp;&amp; pip install -r requirements.txt    <span class="cmt"># 后端</span>
+cd CompoundEye &amp;&amp; npm install                   <span class="cmt"># 前端</span></code></pre>
+</section>
+
+<section id="next">
+  <h2><span class="num">9</span> 下一步</h2>
+  <p>已经跑通了。接下来可以按兴趣方向深入：</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon icon-teal">📘</div>
+      <h3>看开发文档首页</h3>
+      <p>了解项目整体结构、三条核心边界、扩展点位。</p>
+      <p><a href="index.html">index.html</a></p>
+    </div>
+    <div class="card">
+      <div class="card-icon icon-sky">🔀</div>
+      <h3>看前后端分离方案</h3>
+      <p>了解为什么要分离、SSE 事件契约、状态机设计。</p>
+      <p><a href="frontend-backend-separation-plan.html">frontend-backend-separation-plan.html</a></p>
+    </div>
+    <div class="card">
+      <div class="card-icon icon-amber">🤖</div>
+      <h3>看 Agent 构建方案</h3>
+      <p>了解 LangGraph 怎么扩展节点、加工具调用、做引用渲染。</p>
+      <p><a href="agent-build-plan.html">agent-build-plan.html</a></p>
+    </div>
+    <div class="card">
+      <div class="card-icon icon-leaf">📄</div>
+      <h3>看产品 PRD</h3>
+      <p>了解最终要做成的样子——一个 文旅 Agent 平台。</p>
+      <p><a href="PRD.html">PRD.html</a></p>
+    </div>
+  </div>
+</section>
+
+</article>
+</main>
+
+<!-- 右侧旁注栏（宽屏才显示） -->
+<aside class="margin-rail">
+  <div class="rail-inner">
+    <div class="rail-title">易陌生概念 · 速查</div>
+
+    <div class="rail-card" data-anchor="prereq">
+      <span class="tag">venv vs conda</span>
+      <strong>用标准库 venv 就好</strong>
+      本项目没有 numpy / C 扩展，<code>python -m venv .venv</code> 完全胜任，省一个 Anaconda。
+    </div>
+
+    <div class="rail-card" data-anchor="arch">
+      <span class="tag">SSE 流式</span>
+      <strong>SSE 是什么？</strong>
+      服务器单向推送的 HTTP 协议。聊天的「逐字蹦」就是它。比 WebSocket 简单。
+    </div>
+
+    <div class="rail-card" data-anchor="run-backend">
+      <span class="tag">虚拟环境</span>
+      <strong>为啥每次要 activate？</strong>
+      激活后 <code>pip</code> 和 <code>python</code> 才走 <code>.venv/</code> 里那份，不污染全局。
+    </div>
+
+    <div class="rail-card" data-anchor="run-backend">
+      <span class="tag">JWT</span>
+      <strong>SESSION_SECRET 干啥的</strong>
+      用来签 JWT 的密钥。泄露 = 任何人能伪造登录态。上线前必须改。
+    </div>
+
+    <div class="rail-card" data-anchor="run-frontend">
+      <span class="tag">EXPO_PUBLIC_</span>
+      <strong>前缀的含义</strong>
+      只有这个前缀的 env 才进前端 bundle。所以<strong>绝对不能放密钥</strong>。
+    </div>
+
+    <div class="rail-card" data-anchor="run-frontend">
+      <span class="tag">真机 ≠ localhost</span>
+      <strong>手机调试要换 IP</strong>
+      手机的 <code>localhost</code> 指它自己。要换成电脑的 <code>192.168.x.x</code>。
+    </div>
+
+    <div class="rail-card" data-anchor="smoke">
+      <span class="tag">root/123</span>
+      <strong>仅限开发账号</strong>
+      启动时自动种入。上线前必删或改强密码，否则等于把钥匙挂门口。
+    </div>
+
+    <div class="rail-card" data-anchor="troubleshoot">
+      <span class="tag">端口冲突</span>
+      <strong>8000 被占了怎么办</strong>
+      Win 用 <code>netstat | findstr</code>，Mac/Linux 用 <code>lsof -ti:8000</code> 查并 kill。或干脆换个端口。
+    </div>
+
+    <div class="rail-card" data-anchor="restart">
+      <span class="tag">数据库重置</span>
+      <strong>删 dev.db 慎用</strong>
+      所有用户、会话、消息一并清空。生产环境要走 Alembic，不能这么干。
+    </div>
+  </div>
+</aside>
+
+</div>
+
+<script>
+  /* 导航高亮 */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav.sidenav a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const active = document.querySelector('nav.sidenav a[href="#' + e.target.id + '"]');
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.25, rootMargin: '-80px 0px -50% 0px' });
+  sections.forEach(s => observer.observe(s));
+
+  /* 代码块复制按钮 */
+  document.querySelectorAll('pre').forEach(pre => {
+    if (pre.closest('.code-tabs-body')) return;
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = '📋 复制';
+    btn.addEventListener('click', () => {
+      const text = pre.querySelector('code')?.innerText || pre.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = '✓ 已复制';
+        btn.classList.add('ok');
+        setTimeout(() => { btn.textContent = '📋 复制'; btn.classList.remove('ok'); }, 1500);
+      }).catch(() => { btn.textContent = '复制失败'; });
+    });
+    pre.appendChild(btn);
+  });
+
+  /* 代码 Tab 切换 */
+  document.querySelectorAll('.code-tabs').forEach(tabs => {
+    const buttons = tabs.querySelectorAll('.code-tabs-header button');
+    const panels = tabs.querySelectorAll('.code-tabs-body pre');
+    buttons.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        panels[i]?.classList.add('active');
+      });
+    });
+    panels.forEach(pre => {
+      const btn = document.createElement('button');
+      btn.className = 'copy-btn';
+      btn.textContent = '📋 复制';
+      btn.addEventListener('click', () => {
+        const text = pre.querySelector('code')?.innerText || pre.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('ok');
+          setTimeout(() => { btn.textContent = '📋 复制'; btn.classList.remove('ok'); }, 1500);
+        });
+      });
+      pre.appendChild(btn);
+    });
+  });
+
+  /* 旁注卡点击跳到对应 section */
+  document.querySelectorAll('.rail-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const anchor = card.dataset.anchor;
+      if (anchor) document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>

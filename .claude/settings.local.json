@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__chrome-devtools__list_pages",
+      "Bash(npx tsc *)",
+      "Bash(npx expo *)",
+      "Bash(node -e \"console.log\\(require\\('react-native-reanimated/package.json'\\).version\\)\")",
+      "Bash(node -e \"try{console.log\\(require\\('react-native-worklets/package.json'\\).version\\)}catch\\(e\\){console.log\\('missing'\\)}\")",
+      "WebFetch(domain:uiverse.io)",
+      "Bash(claude mcp *)",
+      "Read(//Users/**)",
+      "Bash(ls \"F:\\\\\\\\CODE\\\\\\\\Playground\\\\\\\\CE\\\\\\\\\")"
+    ]
+  }
+}

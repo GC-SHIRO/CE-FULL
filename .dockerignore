@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Node
+node_modules/
+.expo/
+
+# 环境与密钥（通过 volume 挂载，不进镜像）
+.env
+*.db
+
+# 上传文件（运行时 volume 挂载）
+uploads/
+
+# 构建产物（由 Dockerfile 内生成，不预先拷贝）
+dist/
+frontend-dist/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 文档 / 原型
+docs/
+prototype/
+
+# 其他
+*.log
+*.md

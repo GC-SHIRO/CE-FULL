@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<!--
+  CompoundEye（CE）文旅智能运营平台产品需求文档
+  基于温暖友好教学风设计系统，面向初学者的产品指南
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CompoundEye 文旅运营平台 · 产品需求文档</title>
+  <style>
+    /* =========================================================
+       设计系统 · 温暖友好教学风
+       色板：暖米底 + 森林绿主色 + 琥珀辅色 + 纸感卡片
+       ========================================================= */
+    :root {
+      --bg: #fdfaf3;                /* 暖米底 */
+      --paper: #ffffff;             /* 纸卡 */
+      --paper-warm: #fbf7ef;        /* 米色卡（次级） */
+      --ink: #2d2a26;               /* 主文字（暖黑） */
+      --ink-soft: #5b554d;          /* 次要文字 */
+      --ink-mute: #8a8278;          /* 弱化文字 */
+      --line: #ede4d3;              /* 暖边线 */
+      --line-soft: #f5ecda;
+      --primary: #0d9488;           /* 森林绿（主色） */
+      --primary-soft: #ccfbf1;
+      --primary-ink: #115e59;
+      --amber: #ea580c;             /* 琥珀橙（警示 / 强调） */
+      --amber-soft: #ffedd5;
+      --amber-ink: #9a3412;
+      --leaf: #15803d;              /* 叶绿（成功 / 自检） */
+      --leaf-soft: #dcfce7;
+      --leaf-ink: #14532d;
+      --sky: #0369a1;               /* 天蓝（提示 / 链接） */
+      --sky-soft: #e0f2fe;
+      --code-bg: #1c1917;           /* 代码深底（暖灰黑） */
+      --code-fg: #f5f5f4;
+      --code-mute: #a8a29e;
+      --code-cmt: #78716c;
+      --code-str: #fbbf24;
+      --code-kw: #67e8f9;
+      --shadow-sm: 0 1px 2px rgba(45,42,38,.04), 0 1px 1px rgba(45,42,38,.03);
+      --shadow-md: 0 4px 14px rgba(45,42,38,.06), 0 2px 4px rgba(45,42,38,.04);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-lg: 18px;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+      --mono: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(1200px 600px at 80% -10%, rgba(13,148,136,.04), transparent 60%),
+        radial-gradient(900px 500px at -10% 30%, rgba(234,88,12,.03), transparent 60%);
+      pointer-events: none; z-index: 0;
+    }
+    a { color: var(--sky); text-decoration: none; border-bottom: 1px dashed transparent; transition: border-color .15s; }
+    a:hover { border-bottom-color: var(--sky); }
+
+    /* ===== 三栏布局 ===== */
+    .layout {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr) 280px;
+      max-width: 1440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative; z-index: 1;
+    }
+
+    nav.sidenav {
+      position: sticky; top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 28px 0 32px;
+      background: linear-gradient(180deg, #fbf7ef 0%, #f7efe0 100%);
+      border-right: 1px solid var(--line);
+    }
+    nav.sidenav::-webkit-scrollbar { width: 6px; }
+    nav.sidenav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+    .brand {
+      padding: 0 24px 20px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      color: var(--ink);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand .dot {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), #14b8a6);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand span { color: var(--primary); }
+
+    .nav-tag {
+      margin: 0 24px 16px;
+      padding: 6px 10px;
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .nav-section { padding: 14px 24px 4px; }
+    .nav-section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--ink-mute);
+      font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .nav-section-label::before {
+      content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--primary);
+    }
+    nav.sidenav ul { list-style: none; padding: 4px 0 8px; }
+    nav.sidenav ul li a {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 24px 7px 28px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      border-left: 3px solid transparent;
+      border-bottom: none;
+      transition: all .15s;
+    }
+    nav.sidenav ul li a:hover {
+      color: var(--primary-ink);
+      background: rgba(13,148,136,.06);
+      border-left-color: var(--primary);
+    }
+    nav.sidenav ul li a.active {
+      color: var(--primary-ink);
+      background: rgba(13,148,136,.1);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+
+    main {
+      padding: 56px 56px 96px;
+      max-width: 100%;
+      min-width: 0;
+    }
+    article { max-width: 720px; margin: 0 auto; }
+
+    aside.margin-rail {
+      padding: 56px 32px 96px 0;
+    }
+    aside.margin-rail .rail-inner {
+      position: sticky; top: 24px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    aside.margin-rail .rail-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--ink-mute);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    aside.margin-rail .rail-title::before { content: "🎯"; }
+    .rail-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .rail-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .rail-card strong { display: block; color: var(--ink); margin-bottom: 4px; font-size: 13px; }
+    .rail-card .tag {
+      display: inline-block;
+      padding: 1px 8px;
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    /* ===== 排版 ===== */
+    .hero {
+      background: linear-gradient(135deg, var(--paper) 0%, var(--paper-warm) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-md);
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ""; position: absolute; right: -40px; top: -40px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, var(--primary-soft), transparent 70%);
+      opacity: .6;
+    }
+    .hero .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--primary-ink);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+      letter-spacing: -.01em;
+      margin-bottom: 10px;
+    }
+    h1 em { font-style: normal; color: var(--primary-ink); }
+    .subtitle {
+      color: var(--ink-soft);
+      font-size: 16px;
+      margin-bottom: 18px;
+      max-width: 560px;
+    }
+    h2 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 56px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--line);
+      letter-spacing: -.005em;
+      display: flex; align-items: center; gap: 10px;
+    }
+    h2 .num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      font-size: 14px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 28px 0 10px;
+    }
+    h4 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 18px 0 8px;
+    }
+    p { margin-bottom: 14px; color: var(--ink-soft); }
+    p strong, li strong { color: var(--ink); font-weight: 600; }
+    ul, ol { padding-left: 24px; margin-bottom: 14px; color: var(--ink-soft); }
+    li { margin-bottom: 6px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    th {
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+      padding: 12px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    td {
+      padding: 12px 14px;
+      border-top: 1px solid var(--line-soft);
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    /* ===== 卡片与容器 ===== */
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 18px 20px;
+      margin: 16px 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    .card-desc {
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .callout {
+      border-left: 4px solid var(--sky);
+      background: var(--sky-soft);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .callout.warn {
+      border-left-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+    }
+    .callout.success {
+      border-left-color: var(--leaf);
+      background: var(--leaf-soft);
+      color: var(--leaf-ink);
+    }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    details {
+      background: var(--paper-warm);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin: 12px 0;
+      cursor: pointer;
+    }
+    details[open] {
+      background: var(--paper);
+      border-color: var(--primary-soft);
+    }
+    summary {
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    summary::marker { color: var(--primary); }
+    details > p, details > ul {
+      margin-top: 12px;
+      color: var(--ink-soft);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge.p0 {
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+    }
+    .badge.p1 {
+      background: var(--leaf-soft);
+      color: var(--leaf-ink);
+    }
+    .badge.feature {
+      background: var(--primary-soft);
+      color: var(--primary-ink);
+    }
+
+    /* ===== 代码块 ===== */
+    code {
+      background: var(--amber-soft);
+      color: var(--amber-ink);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: .88em;
+      font-weight: 500;
+    }
+
+    /* ===== 反应式 ===== */
+    @media (max-width: 1200px) {
+      .layout {
+        grid-template-columns: 200px minmax(0, 1fr) 0;
+      }
+      aside.margin-rail { display: none; }
+    }
+    @media (max-width: 768px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      nav.sidenav {
+        position: relative;
+        height: auto;
+        padding: 16px;
+      }
+      main {
+        padding: 24px 20px 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- 左侧导航 -->
+  <nav class="sidenav">
+    <div class="brand">
+      <div class="dot">🌿</div>
+      <span>CE 产品</span>
+    </div>
+    <div class="nav-tag">v1.0 · 2026-05</div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">核心内容</div>
+      <ul>
+        <li><a href="#overview">产品概述</a></li>
+        <li><a href="#positioning">产品定位</a></li>
+        <li><a href="#users">目标用户</a></li>
+        <li><a href="#painpoints">核心痛点</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">设计与功能</div>
+      <ul>
+        <li><a href="#form">产品形态</a></li>
+        <li><a href="#features">核心功能</a></li>
+        <li><a href="#data">数据与更新</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">实现与规划</div>
+      <ul>
+        <li><a href="#tech">技术要求</a></li>
+        <li><a href="#mvp">MVP 范围</a></li>
+        <li><a href="#roadmap">版本规划</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">交付与成功</div>
+      <ul>
+        <li><a href="#business">商业规划</a></li>
+        <li><a href="#metrics">成功指标</a></li>
+        <li><a href="#risks">风险与约束</a></li>
+        <li><a href="#checklist">验收清单</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 主要内容 -->
+  <main>
+    <article>
+
+      <!-- 英雄区 -->
+      <div class="hero">
+        <span class="eyebrow">智能文旅运营平台</span>
+        <h1>CompoundEye <em>CE</em> 产品需求文档</h1>
+        <p class="subtitle">面向文旅与整村运营场景的零门槛 AI 自动化运营助手。基于现有应用升级，将"写提示词问 AI"升级为"填表单拿成品"的工作流。</p>
+      </div>
+
+      <!-- 第 1 部分：产品概述 -->
+      <h2 id="overview"><span class="num">1</span> 产品概述</h2>
+
+      <p><strong>CompoundEye（CE）文旅智能运营平台</strong>是面向文旅公司、整村运营主体、乡村振兴项目运营方的 AI 驱动型运营助手。</p>
+
+      <div class="callout">
+        <strong>核心理念：升级而非重做</strong><br>
+        产品基于现有 CE 系统优化升级，不以"重做新软件"为目标，而是将现有 AI 对话能力改造为表单化、自动化、可复盘的文旅运营工作台。
+      </div>
+
+      <p>平台通过以下能力帮助运营团队降低成本、形成使用依赖：</p>
+      <ul>
+        <li><strong>结构化表单</strong> — 项目建档、诊断输入、活动策划、复盘补充</li>
+        <li><strong>政策与区位数据</strong> — 自动抓取、资料补全、定时监测</li>
+        <li><strong>对标项目监测</strong> — 每日检索推送、对比分析</li>
+        <li><strong>AI 方案生成</strong> — 诊断报告、运营规划、活动方案、宣传文案</li>
+        <li><strong>月度复盘</strong> — 自动生成月报、优化建议</li>
+        <li><strong>报告导出</strong> — 结构化输出、编辑、导出打印</li>
+      </ul>
+
+      <!-- 第 2 部分：产品定位 -->
+      <h2 id="positioning"><span class="num">2</span> 产品定位</h2>
+
+      <h3>一句话定位</h3>
+      <p><strong>面向文旅与整村运营场景的零门槛 AI 自动化运营助手。</strong></p>
+
+      <h3>核心目标</h3>
+      <ul>
+        <li>降低文旅运营中的<strong>信息收集、政策理解、活动策划和复盘总结成本</strong>。</li>
+        <li>将<strong>"写提示词问 AI"升级为"填表单拿成品"</strong>的工作流。</li>
+        <li>让用户获得<strong>可直接使用的诊断报告、运营规划、活动方案、宣传文案、月报和优化建议</strong>。</li>
+        <li>基于<strong>每日对标监测和每月复盘刷新</strong>，形成持续运营依赖。</li>
+      </ul>
+
+      <h3>产品边界</h3>
+      <div class="card">
+        <div class="card-title">✓ 在范围内</div>
+        <div class="card-desc">
+          <ul style="margin: 0; padding-left: 20px;">
+            <li>基于现有 CE 应用升级，保留 AI Provider 抽象</li>
+            <li>Expo / React Native / TypeScript 前端作为跨端入口</li>
+            <li>新增后端服务、结构化数据库、定时任务、爬虫/检索能力</li>
+            <li>优先服务 PC 网页端，移动端为查看与轻量编辑入口</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 第 3 部分：目标用户 -->
+      <h2 id="users"><span class="num">3</span> 目标用户</h2>
+
+      <h3>主要用户</h3>
+      <ul>
+        <li>文旅公司运营人员</li>
+        <li>整村运营主体负责人</li>
+        <li>乡村振兴项目运营团队</li>
+        <li>文旅项目策划、推广、招商、活动执行人员</li>
+      </ul>
+
+      <h3>用户特征</h3>
+      <ul>
+        <li><strong>无需 AI 专业知识</strong> — 不一定具备 AI 提示词能力。</li>
+        <li><strong>信息驱动</strong> — 对政策、行业动态、同类项目和传播打法有持续信息需求。</li>
+        <li><strong>交付导向</strong> — 工作成果通常需要以报告、表格、活动方案、宣传文案和月报形式交付。</li>
+        <li><strong>实用至上</strong> — 更关注"能不能直接用"，而不是 AI 生成过程本身。</li>
+      </ul>
+
+      <!-- 第 4 部分：核心痛点 -->
+      <h2 id="painpoints"><span class="num">4</span> 核心痛点</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>痛点</th>
+            <th>说明</th>
+            <th>产品应对</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>信息收集耗时</strong></td>
+            <td>运营资料、政策、竞品动态需要大量人工检索</td>
+            <td>自动抓取、资料补全、定时监测</td>
+          </tr>
+          <tr>
+            <td><strong>政策不会用</strong></td>
+            <td>知道政策但难以转化为项目动作</td>
+            <td>政策解读、适配建议、行动清单</td>
+          </tr>
+          <tr>
+            <td><strong>运营无规划</strong></td>
+            <td>依赖经验，缺少科学计划</td>
+            <td>诊断报告、规划表、月度行动建议</td>
+          </tr>
+          <tr>
+            <td><strong>缺少对标参考</strong></td>
+            <td>不知道优秀项目如何运营</td>
+            <td>自动匹配 1-5 个对标项目并每日监测</td>
+          </tr>
+          <tr>
+            <td><strong>不会复盘</strong></td>
+            <td>活动和月度运营缺少总结方法</td>
+            <td>自动月报、动作分析、优化建议</td>
+          </tr>
+          <tr>
+            <td><strong>工具难上手</strong></td>
+            <td>复杂工具增加运营人员负担</td>
+            <td>表单化输入、输出即成品、可导出打印</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 第 5 部分：产品形态 -->
+      <h2 id="form"><span class="num">5</span> 产品形态</h2>
+
+      <h3>信息架构</h3>
+      <p>平台建议由以下一级模块组成：</p>
+
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 16px 0;">
+        <div class="card" style="margin: 0;">
+          <div class="card-title">🏠 工作台</div>
+          <div class="card-desc">首页展示项目状态、待办任务、监测摘要、月度进度和快捷入口。</div>
+        </div>
+        <div class="card" style="margin: 0;">
+          <div class="card-title">📋 项目档案</div>
+          <div class="card-desc">维护项目基础信息、区位、资源、客群、业态、运营目标。</div>
+        </div>
+        <div class="card" style="margin: 0;">
+          <div class="card-title">🔍 智能诊断与规划</div>
+          <div class="card-desc">生成诊断报告、规划表、行动建议。</div>
+        </div>
+        <div class="card" style="margin: 0;">
+          <div class="card-title">⭐ 对标监测</div>
+          <div class="card-desc">配置对标项目，进行每日检索、动态推送和对比分析。</div>
+        </div>
+        <div class="card" style="margin: 0;">
+          <div class="card-title">🎉 活动策划</div>
+          <div class="card-desc">基于极简输入生成活动方案、执行清单和宣传文案。</div>
+        </div>
+        <div class="card" style="margin: 0;">
+          <div class="card-title">📊 月度复盘</div>
+          <div class="card-desc">整合月度数据、对标动作，生成月报与优化建议。</div>
+        </div>
+        <div class="card" style="margin: 0;">
+          <div class="card-title">📄 报告中心</div>
+          <div class="card-desc">统一管理报告、方案、文案、月报，支持预览、编辑、导出。</div>
+        </div>
+        <div class="card" style="margin: 0;">
+          <div class="card-title">⚙️ 设置与数据源</div>
+          <div class="card-desc">管理组织、项目、数据接入、AI 配置、任务日志。</div>
+        </div>
+      </div>
+
+      <h3>当前应用改造方向</h3>
+      <p>当前应用是个人 AI 对话客户端，后续需调整为文旅运营平台：</p>
+      <ul>
+        <li><strong>首页转变</strong> — 从会话列表改为运营工作台。</li>
+        <li><strong>聊天降级</strong> — 聊天能力保留为"AI 助手/追问"入口，但不再是主流程。</li>
+        <li><strong>新增能力</strong> — 表单化任务创建、结构化报告页、项目档案页、导出打印页。</li>
+        <li><strong>AI 升级</strong> — 从流式对话升级为 Agent / Workflow Provider，支持工具调用、检索结果、引用来源、结构化输出。</li>
+        <li><strong>存储升级</strong> — 从本地 AsyncStorage 升级到后端数据库和用户组织体系。</li>
+      </ul>
+
+      <!-- 第 6 部分：核心功能需求 -->
+      <h2 id="features"><span class="num">6</span> 核心功能需求</h2>
+
+      <details>
+        <summary>6.1 项目档案与基础数据 <span class="badge p0">P0</span></summary>
+        <p>用户可以创建和维护一个或多个文旅/整村运营项目档案。</p>
+        <h4>基础字段</h4>
+        <ul>
+          <li>项目名称、所在地、运营主体、联系人</li>
+          <li>项目类型：景区、村落、民宿集群、街区、农文旅综合体等</li>
+          <li>资源条件：自然资源、文化资源、产业资源、空间资源</li>
+          <li>当前业态：住宿、餐饮、研学、露营、市集、演艺、非遗等</li>
+          <li>目标客群、淡旺季、经营目标、预算范围</li>
+          <li>历史活动、已有传播渠道、已有运营数据</li>
+        </ul>
+        <h4>系统能力</h4>
+        <ul>
+          <li>支持手动填写固定表单。</li>
+          <li>支持根据区位、公开资料、政策库进行资料补全。</li>
+          <li>支持保存版本，供后续诊断、策划和复盘复用。</li>
+        </ul>
+        <h4>验收标准</h4>
+        <ul>
+          <li>✓ 用户不写提示词，仅通过表单即可完成项目建档。</li>
+          <li>✓ 已填写内容可被后续诊断、对标、策划和复盘自动引用。</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>6.2 智能运营诊断与规划 <span class="badge p0">P0</span></summary>
+        <p>用户填写固定表单后，系统自动进行政策抓取、区位分析、资料补全和 AI 诊断，输出可直接使用的诊断报告、规划表和行动建议。</p>
+        <h4>处理流程</h4>
+        <ul>
+          <li>区位与交通条件分析</li>
+          <li>项目资源结构分析</li>
+          <li>客群与业态适配分析</li>
+          <li>政策匹配与运用建议</li>
+          <li>当前运营短板诊断</li>
+          <li>阶段性目标拆解</li>
+        </ul>
+        <h4>输出内容</h4>
+        <ul>
+          <li>项目运营诊断报告</li>
+          <li>月度/季度运营规划表</li>
+          <li>行动建议清单</li>
+          <li>风险与注意事项</li>
+          <li>可导出的 Word/PDF/打印版报告</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>6.3 同类项目对标监测 <span class="badge p0">P0</span></summary>
+        <p>系统自动匹配或允许用户选择 1-5 个对标项目，并进行每日全平台检索推送，生成对比分析报告。</p>
+        <h4>对标维度</h4>
+        <ul>
+          <li>地理区位、资源类型、客群、业态、规模、运营阶段</li>
+        </ul>
+        <h4>输出形式</h4>
+        <ul>
+          <li>每日对标动态推送</li>
+          <li>对标项目动作清单</li>
+          <li>差异分析报告</li>
+          <li>可借鉴动作建议</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>6.4 文旅活动策划与文案生成 <span class="badge p0">P0</span></summary>
+        <p>用户通过极简信息录入，自动生成活动方案和宣传文案，且结果可直接使用。</p>
+        <h4>输入类型</h4>
+        <ul>
+          <li>活动目标：引流、招商、节庆、研学、品牌曝光、淡季提升等</li>
+          <li>活动时间、地点、预算、客群</li>
+          <li>项目资源和限制条件</li>
+          <li>传播渠道与风格参考</li>
+        </ul>
+        <h4>输出内容</h4>
+        <ul>
+          <li>活动主题与定位</li>
+          <li>活动流程与分工</li>
+          <li>物料清单与预算建议</li>
+          <li>风险预案</li>
+          <li>多平台宣传文案（公众号、短视频、海报、朋友圈、小红书等）</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>6.5 月度自动复盘 <span class="badge p0">P0</span></summary>
+        <p>系统按月整合项目数据、活动数据、对标项目动作和运营日志，自动生成月报与优化建议。</p>
+        <h4>输入数据</h4>
+        <ul>
+          <li>当月项目运营数据、活动方案与执行记录</li>
+          <li>对标项目动态、用户补充的关键事件</li>
+          <li>上月规划和行动清单完成情况</li>
+        </ul>
+        <h4>输出内容</h4>
+        <ul>
+          <li>月度运营复盘报告</li>
+          <li>对标动作分析与差异对比</li>
+          <li>下月优化建议与规划刷新草案</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>6.6 报告中心与导出打印 <span class="badge p0">P0</span></summary>
+        <p>统一承载诊断报告、规划表、对标报告、活动方案、宣传文案和月报。</p>
+        <h4>核心功能</h4>
+        <ul>
+          <li>报告列表、筛选、搜索</li>
+          <li>报告预览与在线编辑</li>
+          <li>复制内容、导出 PDF/Word</li>
+          <li>打印适配与历史版本管理</li>
+        </ul>
+        <h4>验收标准</h4>
+        <ul>
+          <li>✓ 用户可以按项目、类型、月份查看历史输出。</li>
+          <li>✓ 所有核心输出均有可导出版本。</li>
+          <li>✓ 导出内容格式完整，不依赖截图。</li>
+        </ul>
+      </details>
+
+      <!-- 第 7 部分：数据与更新策略 -->
+      <h2 id="data"><span class="num">7</span> 数据与更新策略</h2>
+
+      <h3>数据分类与更新频率</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>数据类型</th>
+            <th>示例</th>
+            <th>更新频率</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>项目基础数据</strong></td>
+            <td>项目档案、资源、业态、客群</td>
+            <td>用户修改时实时更新</td>
+          </tr>
+          <tr>
+            <td><strong>政策数据</strong></td>
+            <td>文旅政策、乡村振兴政策、补贴通知</td>
+            <td>定时抓取或人工导入</td>
+          </tr>
+          <tr>
+            <td><strong>区位数据</strong></td>
+            <td>行政区划、交通、周边资源</td>
+            <td>定期刷新</td>
+          </tr>
+          <tr>
+            <td><strong>对标数据</strong></td>
+            <td>对标项目动态、传播内容、活动信息</td>
+            <td>每日更新</td>
+          </tr>
+          <tr>
+            <td><strong>运营数据</strong></td>
+            <td>活动、指标、执行记录、月报</td>
+            <td>按业务动作写入</td>
+          </tr>
+          <tr>
+            <td><strong>日志数据</strong></td>
+            <td>任务执行、AI 调用、数据来源、导出记录</td>
+            <td>全流程归档</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>更新机制</h3>
+      <ul>
+        <li><strong>基础数据</strong> — 实时保存。</li>
+        <li><strong>对标监测</strong> — 每日自动执行。</li>
+        <li><strong>月度复盘</strong> — 每月自动生成，也支持手动触发。</li>
+        <li><strong>规划建议</strong> — 每月随复盘刷新。</li>
+        <li><strong>任务日志</strong> — 关键任务、AI 生成、数据抓取和报告导出均记录。</li>
+        <li><strong>第三方数据对接</strong> — 预留 API、Webhook 或批量导入能力。</li>
+      </ul>
+
+      <!-- 第 8 部分：技术实现要求 -->
+      <h2 id="tech"><span class="num">8</span> 技术实现要求</h2>
+
+      <h3>8.1 前端</h3>
+      <p>当前技术栈可继续使用 Expo + React Native + TypeScript，但 PC 网页端是第一优先级。</p>
+      <div class="callout success">
+        <strong>必要能力：</strong><br>
+        表单页（项目建档、诊断输入、活动策划输入、复盘补充） • 报告页（结构化报告展示、编辑、引用来源展示、版本查看） • 工作台（项目状态、任务进度、每日推送、月度复盘提醒） • 导出/打印（报告中心统一导出） • 设置页（项目、组织、数据源、AI 配置、任务日志）
+      </div>
+
+      <h3>8.2 后端</h3>
+      <p>目标平台需要新增后端，不应继续仅依赖前端直连模型 API。</p>
+      <div class="callout success">
+        <strong>必要能力：</strong><br>
+        用户、组织、项目和权限管理 • 结构化数据存储 • 定时任务调度 • AI Workflow / Agent 编排 • 数据抓取、检索、清洗、去重和来源记录 • 报告生成和版本管理 • 文件导出服务 • 任务日志、失败重试和告警
+      </div>
+
+      <h3>8.3 AI 与检索</h3>
+      <ul>
+        <li><strong>API 服务化</strong> — AI 接口需要封装为服务端能力，不暴露密钥到客户端。</li>
+        <li><strong>工作流支持</strong> — 从普通流式对话升级为多步骤工作流。</li>
+        <li><strong>工具调用</strong> — 政策检索、区位资料补全、对标动态检索、报告生成、文案生成。</li>
+        <li><strong>结构化输出</strong> — 输出必须结构化，便于报告展示、编辑、导出和归档。</li>
+        <li><strong>来源可追溯</strong> — 重要事实、政策、对标动态应保留来源链接和抓取时间。</li>
+      </ul>
+
+      <h3>8.4 核心数据实体</h3>
+      <ul>
+        <li><code>Organization</code> — 组织</li>
+        <li><code>User</code> — 用户</li>
+        <li><code>Project</code> — 文旅项目</li>
+        <li><code>ProjectProfile</code> — 项目档案版本</li>
+        <li><code>BenchmarkProject</code> — 对标项目</li>
+        <li><code>BenchmarkEvent</code> — 对标动态</li>
+        <li><code>OperationPlan</code> — 运营规划</li>
+        <li><code>ActivityPlan</code> — 活动方案</li>
+        <li><code>MonthlyReview</code> — 月度复盘</li>
+        <li><code>Report</code> — 报告</li>
+        <li><code>SourceRecord</code> — 来源记录</li>
+        <li><code>TaskRun</code> — 定时任务/AI 任务执行记录</li>
+        <li><code>AuditLog</code> — 审计日志</li>
+      </ul>
+
+      <!-- 第 9 部分：非功能需求 -->
+      <h2 id="nfr"><span class="num">9</span> 非功能需求</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>类型</th>
+            <th>要求</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>响应速度</strong></td>
+            <td>常规页面 2 秒内完成主要内容加载；AI 任务需展示生成进度</td>
+          </tr>
+          <tr>
+            <td><strong>操作简便性</strong></td>
+            <td>核心任务以表单驱动，不要求用户写提示词</td>
+          </tr>
+          <tr>
+            <td><strong>任务稳定性</strong></td>
+            <td>定时任务可追踪、可重试、可查看执行结果</td>
+          </tr>
+          <tr>
+            <td><strong>数据安全</strong></td>
+            <td>用户数据、项目数据、AI 密钥和第三方数据凭证安全可控</td>
+          </tr>
+          <tr>
+            <td><strong>可追溯性</strong></td>
+            <td>报告结论涉及外部信息时应记录来源</td>
+          </tr>
+          <tr>
+            <td><strong>兼容性</strong></td>
+            <td>优先兼容 PC 网页端，移动端保证核心查看和轻量操作</td>
+          </tr>
+          <tr>
+            <td><strong>可扩展性</strong></td>
+            <td>数据源、AI 模型、报告模板、行业类型可扩展</td>
+          </tr>
+          <tr>
+            <td><strong>可维护性</strong></td>
+            <td>前后端边界清晰，AI、存储、检索、导出模块可替换</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 第 10 部分：MVP 范围 -->
+      <h2 id="mvp"><span class="num">10</span> MVP 范围</h2>
+
+      <h3>10.1 MVP 必须包含</h3>
+      <ul>
+        <li><span class="badge feature">功能</span> 项目档案表单</li>
+        <li><span class="badge feature">功能</span> 智能运营诊断与规划生成</li>
+        <li><span class="badge feature">功能</span> 活动策划与宣传文案生成</li>
+        <li><span class="badge feature">功能</span> 对标项目配置和对标动态列表</li>
+        <li><span class="badge feature">功能</span> 月度复盘生成</li>
+        <li><span class="badge feature">功能</span> 报告中心</li>
+        <li><span class="badge feature">功能</span> 报告预览、复制、导出或打印</li>
+        <li><span class="badge feature">功能</span> 基础任务日志</li>
+        <li><span class="badge feature">功能</span> AI Provider 从单轮对话扩展到结构化任务</li>
+      </ul>
+
+      <h3>10.2 MVP 可简化</h3>
+      <div class="card">
+        <div class="card-desc">
+          <ul style="margin: 0; padding-left: 20px;">
+            <li>对标监测可先支持人工录入对标项目和有限公开来源检索。</li>
+            <li>政策库可先支持人工导入或配置固定数据源。</li>
+            <li>月度复盘可先支持手动触发，后续再自动定时。</li>
+            <li>导出可先支持网页打印/PDF，再扩展 Word。</li>
+            <li>权限体系可先支持单组织、单角色，再扩展多角色审批。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>10.3 MVP 暂不包含</h3>
+      <ul>
+        <li>✗ 完整 CRM、订单、财务和票务系统。</li>
+        <li>✗ 复杂 BI 大屏。</li>
+        <li>✗ 多租户计费系统。</li>
+        <li>✗ 移动端原生推送。</li>
+        <li>✗ 全平台无限制爬虫。</li>
+        <li>✗ 自动发布到公众号、短视频平台或 OTA。</li>
+      </ul>
+
+      <!-- 第 11 部分：版本规划 -->
+      <h2 id="roadmap"><span class="num">11</span> 版本规划</h2>
+
+      <div class="card">
+        <div class="card-title">V1 · 结构化运营助手</div>
+        <div class="card-desc">
+          <ul style="margin: 0; padding-left: 20px;">
+            <li>✓ 完成项目档案、诊断规划、活动策划、报告中心</li>
+            <li>✓ 保留 AI 对话入口作为辅助追问</li>
+            <li>✓ 输出可编辑、可复制、可导出</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">V2 · 对标监测与月度复盘</div>
+        <div class="card-desc">
+          <ul style="margin: 0; padding-left: 20px;">
+            <li>✓ 支持 1-5 个对标项目</li>
+            <li>✓ 每日检索推送</li>
+            <li>✓ 月度自动复盘</li>
+            <li>✓ 规划建议按月刷新</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">V3 · 数据接入与商业化增强</div>
+        <div class="card-desc">
+          <ul style="margin: 0; padding-left: 20px;">
+            <li>✓ 接入第三方数据源</li>
+            <li>✓ 支持多组织、多项目和权限管理</li>
+            <li>✓ 增加模板市场、增值服务包和智能化服务交付能力</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 第 12 部分：商业规划 -->
+      <h2 id="business"><span class="num">12</span> 商业规划</h2>
+
+      <p>基于 PPT 中给出的商业方向：</p>
+      <ul>
+        <li><strong>交付模式</strong> — 一次性打包销售，5 年授权。</li>
+        <li><strong>定价策略</strong> — 不低于成本的 300%。</li>
+        <li><strong>服务模式</strong> — 捆绑智能化增值业务。</li>
+      </ul>
+
+      <p>产品实现上需要支持：</p>
+      <ul>
+        <li><strong>授权期限管理</strong> — 支持不同有效期的授权。</li>
+        <li><strong>授权边界</strong> — 项目数、组织数、对标项目数、报告生成次数等。</li>
+        <li><strong>增值服务开关</strong> — 定制政策库、专属数据源、人工顾问审核、报告模板定制。</li>
+        <li><strong>持续价值</strong> — 交付后可持续更新数据和功能，增强长期使用依赖。</li>
+      </ul>
+
+      <!-- 第 13 部分：成功指标 -->
+      <h2 id="metrics"><span class="num">13</span> 成功指标</h2>
+
+      <h3>产品使用指标</h3>
+      <ul>
+        <li>新项目建档完成率</li>
+        <li>诊断报告生成成功率</li>
+        <li>活动方案生成次数</li>
+        <li>月报生成次数</li>
+        <li>对标动态查看率</li>
+        <li>报告导出次数</li>
+        <li>月活项目数</li>
+      </ul>
+
+      <h3>业务价值指标</h3>
+      <ul>
+        <li>单次报告/方案生产耗时下降</li>
+        <li>用户每月复用次数</li>
+        <li>用户续约或增值服务购买意愿</li>
+        <li>项目运营动作执行率</li>
+        <li>对标建议采纳率</li>
+      </ul>
+
+      <h3>质量指标</h3>
+      <ul>
+        <li>AI 任务成功率</li>
+        <li>定时任务成功率</li>
+        <li>外部来源可追溯率</li>
+        <li>用户手动修改报告的比例和修改量</li>
+        <li>页面错误率和导出失败率</li>
+      </ul>
+
+      <!-- 第 14 部分：风险与约束 -->
+      <h2 id="risks"><span class="num">14</span> 风险与约束</h2>
+
+      <div class="callout warn">
+        <strong>数据抓取风险</strong><br>
+        外部平台数据抓取存在合规和稳定性风险，需要优先使用公开、合规、可授权的数据源。
+      </div>
+
+      <div class="callout warn">
+        <strong>政策解读风险</strong><br>
+        政策解读不能替代法律或政府主管部门意见，输出中需加入适当风险提示。
+      </div>
+
+      <div class="callout warn">
+        <strong>AI 内容风险</strong><br>
+        AI 生成内容可能存在事实错误，涉及政策、数据和对标动态必须保留来源并允许人工校正。
+      </div>
+
+      <div class="callout warn">
+        <strong>架构升级风险</strong><br>
+        当前前端直连模型的架构不适合正式商业交付，需要服务端化。
+      </div>
+
+      <div class="callout warn">
+        <strong>产出质量风险</strong><br>
+        "输出即成品"的要求对报告模板、结构化输出和编辑体验要求较高，不能只返回普通 Markdown。
+      </div>
+
+      <!-- 第 15 部分：验收清单 -->
+      <h2 id="checklist"><span class="num">15</span> 验收清单</h2>
+
+      <div class="card">
+        <div class="card-desc" style="display: flex; flex-direction: column; gap: 8px;">
+          <label><input type="checkbox" disabled> 用户可完成一个文旅项目建档。</label>
+          <label><input type="checkbox" disabled> 用户不写提示词即可生成诊断报告、规划表和行动建议。</label>
+          <label><input type="checkbox" disabled> 用户可配置或获得 1-5 个对标项目。</label>
+          <label><input type="checkbox" disabled> 系统可展示对标项目动态和对比分析。</label>
+          <label><input type="checkbox" disabled> 用户可通过极简输入生成活动方案和宣传文案。</label>
+          <label><input type="checkbox" disabled> 系统可生成月度复盘报告和下月优化建议。</label>
+          <label><input type="checkbox" disabled> 所有核心结果可在报告中心查看、编辑、复制、导出或打印。</label>
+          <label><input type="checkbox" disabled> 关键数据抓取、AI 生成、报告导出和定时任务有日志可查。</label>
+          <label><input type="checkbox" disabled> PC 网页端可完整完成核心流程。</label>
+        </div>
+      </div>
+
+      <hr style="margin: 48px 0; border: none; height: 1px; background: var(--line);">
+
+      <p style="text-align: center; color: var(--ink-mute); font-size: 14px;">
+        CompoundEye 文旅运营平台 PRD · v1.0 · 2026-05-13<br>
+        本文档基于温暖友好设计系统，面向初学者的产品指南。
+      </p>
+
+    </article>
+  </main>
+
+  <!-- 右侧 Margin Rail -->
+  <aside class="margin-rail">
+    <div class="rail-inner">
+      <div class="rail-title">快速导航</div>
+
+      <div class="rail-card" onclick="document.getElementById('overview').scrollIntoView({behavior:'smooth'})">
+        <strong>产品概述</strong>
+        面向文旅与整村运营的 AI 运营助手
+      </div>
+
+      <div class="rail-card" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">
+        <strong>核心功能</strong>
+        6 大功能模块的详细需求
+      </div>
+
+      <div class="rail-card" onclick="document.getElementById('mvp').scrollIntoView({behavior:'smooth'})">
+        <strong>MVP 范围</strong>
+        第一版必须包含与可简化的内容
+      </div>
+
+      <div class="rail-card" onclick="document.getElementById('roadmap').scrollIntoView({behavior:'smooth'})">
+        <strong>版本规划</strong>
+        V1/V2/V3 的阶段性目标
+      </div>
+
+      <div class="rail-card" onclick="document.getElementById('metrics').scrollIntoView({behavior:'smooth'})">
+        <strong>成功指标</strong>
+        使用、业务、质量三类指标
+      </div>
+
+      <div class="rail-card" onclick="document.getElementById('checklist').scrollIntoView({behavior:'smooth'})">
+        <strong>验收清单</strong>
+        9 项最终验收标准
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  // 导航高亮
+  const navLinks = document.querySelectorAll('nav.sidenav a[href^="#"]');
+  const updateActiveLink = () => {
+    const sections = document.querySelectorAll('h2[id]');
+    let currentSection = null;
+    sections.forEach(section => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top < 100) currentSection = section.id;
+    });
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (currentSection && link.getAttribute('href') === `#${currentSection}`) {
+        link.classList.add('active');
+      }
+    });
+  };
+  window.addEventListener('scroll', updateActiveLink);
+  updateActiveLink();
+</script>
+
+</body>
+</html>
